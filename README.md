@@ -2,7 +2,8 @@
 
 A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitchen bench or a wall. One web page, no account, no subscription.
 
-- Screens you design yourself on a 12 x 8 grid, with templates (Home, Kitchen, Family wall, Photo frame, Night clock, Music and more)
+- Screens you design yourself on a 12 x 8 grid, with ready-made designs (Clean, Photo bar, Day planner, Home, Kitchen, Family wall, Photo frame, Night clock, Music and more) and three styles: Boxes, Clean and Photo bar
+- A greeting widget with your own rotating messages
 - Clock, date, weather and forecast (Open-Meteo), tides, sun and moon, world clocks, countdowns, notes
 - Calendars from iCal links, and Google Calendar and Gmail through your own Google Apps Script
 - To-do and shopping lists you tick on the screen, and a kitchen timer

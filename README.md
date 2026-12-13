@@ -6,6 +6,7 @@ A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitch
 - A greeting widget with your own rotating messages
 - Clock, date, weather and forecast (Open-Meteo), tides, sun and moon, world clocks, countdowns, notes
 - Calendars from iCal links, and Google Calendar and Gmail through your own Google Apps Script
+- A calendar with Day, Work week, Week and Month views you switch on the screen, like Teams or Outlook
 - To-do and shopping lists you tick on the screen, and a kitchen timer
 - Photo frame background from uploaded photos or your Immich server
 - Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players and app buttons

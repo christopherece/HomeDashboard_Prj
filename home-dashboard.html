@@ -90,6 +90,51 @@ button{cursor:pointer}
 .photos .empty svg{width:min(40cqh,40cqw);display:block;margin:0 auto 10px}
 
 .note{font-size:clamp(15px,10cqh,40px);white-space:pre-wrap;justify-content:center}
+/* calendar views (day, work week, week, month) */
+.t-calview{padding:clamp(8px,1.2cqmin,16px)}
+.cv{display:flex;flex-direction:column;flex:1;min-height:0;gap:clamp(4px,1cqh,10px);font-size:clamp(11px,2.3cqh,16px)}
+.cvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cvt{font-size:clamp(15px,4.2cqh,26px);font-weight:500;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvh .sg{display:flex;background:rgba(234,242,238,.08);border-radius:999px;padding:3px;gap:2px}
+.cvh button{border:0;background:none;color:var(--soft);border-radius:999px;min-height:36px;min-width:36px;padding:0 12px;font-size:clamp(12px,2.4cqh,15px)}
+.cvh button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.cvh button:active{background:var(--acc);color:#1a0d08}
+.cvg{display:grid;grid-template-columns:3.4em repeat(var(--n),minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);flex:1;min-height:0}
+.cvdh{display:flex;flex-direction:column;align-items:center;padding:0 0 4px;color:var(--soft);line-height:1.1}
+.cvdh small{font-size:.85em;text-transform:uppercase;letter-spacing:.06em}
+.cvdh b{font-size:1.5em;font-weight:400;color:var(--ink);width:1.8em;height:1.8em;display:grid;place-items:center;border-radius:50%}
+.cvdh.today b{background:var(--acc);color:#1a0d08;font-weight:600}
+.cvdh.past b{color:var(--soft)}
+.cvad{grid-column:2/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-flow:row dense;gap:2px;padding:2px 0 4px;border-bottom:1px solid var(--line);max-height:4.6em;overflow:hidden}
+.cvad:empty{padding:0;border:0}
+.cvad .ch{margin:0 1px}
+.ch{background:color-mix(in srgb,var(--c) 32%,transparent);border-left:3px solid var(--c);border-radius:5px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92em}
+.cvb{grid-column:1/-1;display:grid;grid-template-columns:3.4em repeat(var(--n),minmax(0,1fr));min-height:0;position:relative}
+.cvb .gu{position:relative}
+.cvb .gu span{position:absolute;right:6px;transform:translateY(-.55em);font-size:.8em;color:var(--faint);white-space:nowrap}
+.cvb .gu span:first-child{transform:none}
+.cvb .col{position:relative;border-left:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% calc(100% / var(--h))}
+.cvb .col.today{background-color:rgba(255,135,102,.06)}
+.cvb .ev{position:absolute;background:color-mix(in srgb,var(--c) 30%,rgba(6,26,28,.7));border-left:3px solid var(--c);border-radius:6px;padding:2px 5px;overflow:hidden;line-height:1.2;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cvb .ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvb .ev span{color:var(--soft);font-size:.88em;white-space:nowrap}
+.cvb .ev.past{opacity:.55}
+.cvb .now{position:absolute;left:-4px;right:0;height:2px;background:var(--acc);z-index:1}
+.cvb .now::before{content:"";position:absolute;left:0;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.cvm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--w),minmax(0,1fr));flex:1;min-height:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cvm .wd{text-align:center;color:var(--soft);font-size:.85em;text-transform:uppercase;letter-spacing:.06em;padding:3px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cvm .md{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:0}
+.cvm .md .dn{font-size:.95em;width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:50%;flex:none}
+.cvm .md.today{background:rgba(255,135,102,.07)}
+.cvm .md.today .dn{background:var(--acc);color:#1a0d08;font-weight:600}
+.cvm .md.oth{color:var(--faint)}.cvm .md.oth .ch,.cvm .md.oth .mt{opacity:.5}
+.cvm .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em;display:flex;gap:.35em;align-items:center}
+.cvm .mt i{width:.5em;height:.5em;border-radius:50%;background:var(--c);flex:none}
+.cvm .mt em{font-style:normal;color:var(--soft)}
+.cvm .more{font-size:.85em;color:var(--soft);padding-left:4px}
+.cv .smp{font-size:12px;color:var(--faint)}
+body.look-mirror .cvh .sg{background:rgba(255,255,255,.08)}
+body.look-mirror .cvb .ev{background:color-mix(in srgb,var(--c) 22%,#000)}
 /* greeting */
 .greet{justify-content:center;text-align:center;gap:.3em}
 .greet .hi{font-size:min(34cqh,7cqw);font-weight:300;line-height:1.1}
@@ -341,6 +386,7 @@ const TYPES={
  forecast:{name:'Forecast',d:'The next few days.',opts:{days:5}},
  hourly:{name:'Next hours',d:'Temperature and rain by the hour.',opts:{hours:12}},
  calendar:{name:'Calendar',d:'What’s coming up from your calendars.',opts:{days:3,max:8,cals:''}},
+ calview:{name:'Calendar views',d:'A day, work week, week or month grid, like Teams or Outlook. Switch views on the screen.',opts:{view:'Week',wk:'Monday',from:7,to:21,perday:3,cals:''}},
  todo:{name:'To-do list',d:'Tick things off on the screen.',opts:{list:''}},
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
@@ -361,6 +407,7 @@ const FIELDS={
  forecast:[['days','Days to show','num',3,7]],
  hourly:[['hours','Hours to show','num',6,24]],
  calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
+ calview:[['view','Starts on this view','select',['Day','Work week','Week','Month']],['wk','Week starts on','select',['Monday','Sunday']],['from','Day starts at (hour, 0 to 23)','num',0,23],['to','Day ends at (hour, 1 to 24)','num',1,24],['perday','Events shown in each month day','num',1,8],['cals','Calendars','cals']],
  todo:[['list','List','list']],
  photos:[['source','Photos from','select',['This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
  timer:[['label','Name','text']],
@@ -388,6 +435,7 @@ const TPL={
  mirror:{name:'Clean',d:'White type on black, no boxes: time and weather up top, your days down the side.',look:'mirror',make:()=>[B('clock',1,1,5,2,{date:true},false),B('weather',8,1,5,2,{},false),B('calendar',1,3,4,6,{days:5,max:14},false),B('forecast',9,3,4,4,{days:5},false),B('greet',5,7,4,2,{},false)]},
  strip:{name:'Photo bar',d:'Your photos full screen, with the time, weather and what’s next in a bar along the bottom.',look:'strip',make:()=>[B('clock',1,7,3,2,{date:true},false),B('weather',4,7,3,2,{},false),B('calendar',7,7,6,2,{days:2,max:3},false)]},
  planner:{name:'Day planner',d:'A greeting, today’s events, your list and the weather, for a desk or bench.',make:()=>[B('greet',1,1,8,2,{},false),B('clock',9,1,4,2,{date:true},false),B('calendar',1,3,5,6,{days:2,max:12}),B('todo',6,3,3,6),B('weather',9,3,4,3),B('hourly',9,6,4,3,{hours:8})]},
+ week:{name:'Week calendar',d:'A big week view you can switch to day, work week or month, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
 const ALLDAYS=[0,1,2,3,4,5,6];
@@ -514,7 +562,7 @@ function expand(ev,from,to,out){
  }
 }
 async function loadCals(){
- const from=startDay(new Date()),to=new Date(from.getTime()+32*864e5);
+ const t0=new Date(),from=addD(new Date(t0.getFullYear(),t0.getMonth(),1),-7),to=addD(from,75);
  for(const c of cfg.cals){
   if(!c.on){data.cal[c.id]=[];continue}
   try{
@@ -525,7 +573,7 @@ async function loadCals(){
   }catch(e){data.calStatus[c.id]={ok:false,msg:(e instanceof TypeError?'This link can’t be read from a web page: the calendar’s server doesn’t allow it. Use Import file instead, or a link from a service that allows it.':e.message)};if(!data.cal[c.id])data.cal[c.id]=[]}
  }
  await loadGoogle();
- paint(['calendar']);if(tab==='Calendars')renderPanel();
+ paint(['calendar','calview']);if(tab==='Calendars')renderPanel();
 }
 async function loadGoogle(){
  const G=cfg.google;if(!G.url&&!(SRV&&G.srv)){data.g=null;data.gStatus=null;return}
@@ -536,7 +584,7 @@ async function loadGoogle(){
   j._t=Date.now();data.g=j;LS.set('bd.g',j);data.gStatus={ok:true,msg:`Connected. ${(j.cals||[]).length} calendars and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`}}
  catch(e){data.gStatus={ok:false,msg:e instanceof TypeError?(location.protocol==='file:'?'Couldn’t reach Google. Check the internet connection and the link.':'This preview can’t reach Google. It works when the page runs from the downloaded file.'):e.message};
   if(data.g&&data.g._t){for(const c of data.g.cals||[])for(const ev of c.events||[]){if(!(ev.s instanceof Date)){ev.s=ev.all?parseLocal(ev.s):new Date(ev.s);ev.e=ev.all?parseLocal(ev.e):new Date(ev.e)}}}}
- paint(['calendar','mail']);if(tab==='Google')renderPanel();
+ paint(['calendar','calview','mail']);if(tab==='Google')renderPanel();
 }
 const gcals=()=>(data.g&&data.g.cals||[]).map(c=>({id:'g:'+c.id,name:c.name,color:c.color,events:c.events||[]}));
 function sampleEvents(){const d=startDay(new Date()),at=(dd,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+dd,h,m);
@@ -633,16 +681,67 @@ R.tides=()=>{const {ev,pts}=tideEvents(),now=new Date();if(!pts.length)return '<
  <div class="curve"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}L1000 100L0 100Z" fill="var(--line)"/><path d="${path}" fill="none" stroke="var(--sea)" stroke-width="3" vector-effect="non-scaling-stroke"/><line x1="${nx}" x2="${nx}" y1="0" y2="100" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
  <div class="ev">${next.map(e=>`<div class="${e.hi?'hi':''}"><em>${e.hi?'High':'Low'} ${sameDay(e.t,now)?'':DAYS[e.t.getDay()]}</em><b>${fmtT(e.t,true)}</b><em>${e.h.toFixed(1)} m</em></div>`).join('')}</div>
  <div class="note-s">${data.sampleTide?'Sample tides. Live tides load when this page runs from the downloaded file.':'Modelled, not for navigation.'}</div>`};
-R.calendar=b=>{const now=new Date(),from=startDay(now),to=new Date(from.getTime()+(+b.opts.days||3)*864e5),sel=String(b.opts.cals||'').split(',').filter(Boolean);
- let list=[],sample=false;
+function calEvents(opts){const sel=String(opts.cals||'').split(',').filter(Boolean);let list=[],sample=false;
  const cals=cfg.cals.filter(c=>c.on&&(!sel.length||sel.includes(c.id))),gc=gcals().filter(c=>!sel.length||sel.includes(c.id));
  if(!cfg.cals.length&&!cfg.google.url){list=sampleEvents();sample=true}else{for(const c of cals)for(const e of (data.cal[c.id]||[]))list.push({...e,c:c.color});for(const c of gc)for(const e of c.events)if(e.s instanceof Date)list.push({...e,c:c.color})}
+ return {list:list.filter(e=>e.s instanceof Date&&e.e instanceof Date),sample}}
+R.calendar=b=>{const now=new Date(),from=startDay(now),to=new Date(from.getTime()+(+b.opts.days||3)*864e5);
+ let {list,sample}=calEvents(b.opts);
  list=list.filter(e=>e.e>now&&e.s<to).sort((x,y)=>x.s-y.s||(y.all?1:0)-(x.all?1:0)).slice(0,+b.opts.max||8);
  let s='',last='';
  for(const e of list){const d=e.s<from?from:e.s,k=startDay(d).getTime();if(k!==last){s+=`<div class="day">${dayName(d,now)}</div>`;last=k}
   s+=`<div class="e"><i style="background:${esc(e.c||'var(--sea)')}"></i><span class="tm">${e.all?'All day':fmtT(e.s)}</span><span class="ti">${esc(e.t)}</span></div>`}
  if(!list.length)s='<div class="muted">Nothing coming up.</div>';
  return `<div class="lbl">Calendar</div><div class="cal fill" style="justify-content:flex-start">${s}</div>${sample?'<div class="note-s">Sample events. Add your calendars in Admin.</div>':''}`};
+/* calendar views: day, work week, week and month grids */
+const CV={},CVV=['Day','Work week','Week','Month'];
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dIdx=(d,a)=>Math.round((startDay(d)-a)/864e5);
+const cvCol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#5fc4b4';
+function cvState(b){const def=CVV.includes(b.opts.view)?b.opts.view:'Week';let st=CV[b.id];
+ if(!st||st.def!==def||(Date.now()-st.at>5*6e4&&(st.view!==def||st.off)))st=CV[b.id]={def,view:def,off:0,at:Date.now()};return st}
+function cvTap(id,k,v){const el=$(`#stage .blk[data-id="${id}"]`),b=el&&blockOf(el);if(!b)return;const st=cvState(b);st.at=Date.now();
+ if(k==='view'&&CVV.includes(v)){st.view=v;st.off=0}else if(k==='prev')st.off--;else if(k==='next')st.off++;else if(k==='today')st.off=0;fillBlock(el)}
+function cvRange(b,st,now){const ws=b.opts.wk==='Sunday'?0:1,t=startDay(now),wkStart=(d,w)=>addD(d,-((d.getDay()-w+7)%7));
+ if(st.view==='Day')return {a:addD(t,st.off),n:1};
+ if(st.view==='Work week')return {a:addD(wkStart(t,1),st.off*7),n:5};
+ if(st.view==='Week')return {a:addD(wkStart(t,ws),st.off*7),n:7};
+ const m=new Date(t.getFullYear(),t.getMonth()+st.off,1),a=wkStart(m,ws),last=new Date(m.getFullYear(),m.getMonth()+1,0),w=Math.ceil((dIdx(last,a)+1)/7);return {a,n:w*7,w,m}}
+function cvTitle(st,r){const z=addD(r.a,r.n-1),Y=d=>d.getFullYear();
+ if(st.view==='Month')return MON[r.m.getMonth()]+' '+Y(r.m);
+ if(r.n===1)return DAYSL[r.a.getDay()]+' '+r.a.getDate()+' '+MON[r.a.getMonth()]+' '+Y(r.a);
+ if(r.a.getMonth()===z.getMonth())return r.a.getDate()+' – '+z.getDate()+' '+MON[z.getMonth()]+' '+Y(z);
+ return r.a.getDate()+' '+MON[r.a.getMonth()].slice(0,3)+(Y(r.a)!==Y(z)?' '+Y(r.a):'')+' – '+z.getDate()+' '+MON[z.getMonth()].slice(0,3)+' '+Y(z)}
+const isAllDay=e=>e.all||e.e-e.s>=864e5;
+const hrLbl=h=>cfg.h24?pad(h%24)+':00':((h%12)||12)+(h%24<12?' am':' pm');
+R.calview=b=>{const now=new Date(),st=cvState(b),r=cvRange(b,st,now),z=addD(r.a,r.n),{list,sample}=calEvents(b.opts);
+ const vis=list.filter(e=>e.e>r.a&&e.s<z).sort((x,y)=>x.s-y.s||(y.e-y.s)-(x.e-x.s));
+ const head=`<div class="cvh"><b class="cvt">${esc(cvTitle(st,r))}</b><div class="sg"><button type="button" data-cv="prev" aria-label="Back">‹</button><button type="button" data-cv="today" class="${st.off?'':'on'}">Today</button><button type="button" data-cv="next" aria-label="Forward">›</button></div><div class="sg">${CVV.map(v=>`<button type="button" data-cv="view" data-v="${v}" class="${st.view===v?'on':''}">${v}</button>`).join('')}</div></div>`;
+ const foot=sample?'<div class="smp">Sample events. Add your calendars in Admin.</div>':'';
+ if(st.view==='Month'){const per=Math.max(1,+b.opts.perday||3),ws=r.a.getDay();let h='';
+  for(let i=0;i<7;i++)h+=`<div class="wd">${DAYS[(ws+i)%7]}</div>`;
+  for(let i=0;i<r.n;i++){const d=addD(r.a,i),de=addD(d,1),evs=vis.filter(e=>e.s<de&&e.e>d),k=evs.length>per?per-1:per;
+   h+=`<div class="md${sameDay(d,now)?' today':''}${d.getMonth()!==r.m.getMonth()?' oth':''}"><span class="dn">${d.getDate()}</span>${evs.slice(0,k).map(e=>isAllDay(e)?`<div class="ch" style="--c:${cvCol(e.c)}">${esc(e.t)}</div>`:`<div class="mt" style="--c:${cvCol(e.c)}"><i></i><em>${fmtT(e.s,true)}</em>${esc(e.t)}</div>`).join('')}${evs.length>k?`<div class="more">${evs.length-k} more</div>`:''}</div>`}
+  return `<div class="cv">${head}<div class="cvm" style="--w:${r.w}">${h}</div>${foot}</div>`}
+ // time grid
+ const days=[...Array(r.n)].map((_,i)=>addD(r.a,i));
+ const allday=vis.filter(isAllDay),timed=vis.filter(e=>!isAllDay(e));
+ let hs=Math.max(0,Math.min(23,+b.opts.from||0)),he=Math.max(hs+1,Math.min(24,+b.opts.to||24));
+ const segs=days.map(d=>{const de=addD(d,1);return timed.filter(e=>e.s<de&&e.e>d).map(e=>{const s=e.s<d?d:e.s,en=e.e>de?de:e.e;return {e,s,en,a:(s-d)/36e5,z:(en-d)/36e5}})});
+ for(const L of segs)for(const g of L){hs=Math.min(hs,Math.floor(g.a));he=Math.max(he,Math.ceil(g.z))}
+ if(days.some(d=>sameDay(d,now))){const nh=now.getHours()+now.getMinutes()/60;if(nh<hs)hs=Math.floor(nh);if(nh>he)he=Math.min(24,Math.ceil(nh))}
+ const H=he-hs,pct=v=>((v-hs)/H*100).toFixed(3)+'%';
+ let dh='<span></span>';for(const d of days)dh+=`<div class="cvdh${sameDay(d,now)?' today':d<startDay(now)?' past':''}"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div>`;
+ let ad='';for(const e of allday){const a=Math.max(0,dIdx(e.s,r.a)),en=startDay(e.e).getTime()===e.e.getTime()?dIdx(e.e,r.a):dIdx(e.e,r.a)+1,zz=Math.min(r.n,Math.max(a+1,en));if(zz<=0||a>=r.n)continue;ad+=`<div class="ch" style="--c:${cvCol(e.c)};grid-column:${a+1}/${zz+1}">${esc(e.t)}</div>`}
+ let gu='';for(let h=hs;h<he;h++)gu+=`<span style="top:${pct(h)}">${hrLbl(h)}</span>`;
+ let cols='';days.forEach((d,i)=>{const L=segs[i];let out='';
+  // side-by-side lanes for events that overlap
+  let cl=[],end=-1;const flush=()=>{const n=Math.max(...cl.map(x=>x.lane))+1;for(const x of cl)x.k=n;cl=[]};
+  for(const g of L){if(g.a>=end&&cl.length){flush();end=-1}let lane=0;while(cl.some(x=>x.lane===lane&&x.z>g.a))lane++;g.lane=lane;cl.push(g);end=Math.max(end,g.z)}if(cl.length)flush();
+  for(const g of L){const tall=(g.z-g.a)/H>.07;out+=`<div class="ev${g.en<now?' past':''}" style="--c:${cvCol(g.e.c)};top:${pct(g.a)};height:calc(${((g.z-g.a)/H*100).toFixed(3)}% - 2px);left:calc(${(g.lane/g.k*100).toFixed(2)}% + 2px);width:calc(${(100/g.k).toFixed(2)}% - 4px)"><b>${esc(g.e.t)}</b>${tall?`<span>${fmtT(g.e.s,true)} – ${fmtT(g.e.e)}</span>`:''}</div>`}
+  if(sameDay(d,now)){const nh=now.getHours()+now.getMinutes()/60;if(nh>=hs&&nh<=he)out+=`<div class="now" style="top:${pct(nh)}"></div>`}
+  cols+=`<div class="col${sameDay(d,now)?' today':''}" style="--h:${H}">${out}</div>`});
+ return `<div class="cv">${head}<div class="cvg" style="--n:${r.n}">${dh}<span></span><div class="cvad">${ad}</div><div class="cvb" style="--n:${r.n}"><div class="gu">${gu}</div>${cols}</div></div>${foot}</div>`};
 R.todo=b=>{const L=cfg.todos.find(l=>l.id===b.opts.list)||cfg.todos[0];if(!L)return '<div class="fill muted">Add a list in Admin, Lists.</div>';
  return `<div class="lbl">${esc(L.name)}<small>${L.items.filter(i=>!i.d).length} to do</small></div><ul>${L.items.map((it,i)=>`<li data-l="${esc(L.id)}" data-i="${i}" class="${it.d?'dn':''}"><span class="bx"></span>${esc(it.t)}</li>`).join('')}</ul>`};
 R.photos=b=>pool(b.opts.source).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos.<br>They stay on this device.'}</div>`;
@@ -862,7 +961,7 @@ let lastMin=-1;
 function tick(){const n=new Date();
  for(const el of $$('.blk.t-clock',stage)){const b=blockOf(el);if(b&&(b.opts.secs||n.getMinutes()!==lastMin))fillBlock(el)}
  for(const el of $$('.blk.t-world',stage)){const b=blockOf(el);if(b&&n.getSeconds()===0)fillBlock(el)}
- if(n.getMinutes()!==lastMin){lastMin=n.getMinutes();paint(['date','countdown','tides','moon','calendar','hourly','greet']);applyWhen();night()}
+ if(n.getMinutes()!==lastMin){lastMin=n.getMinutes();paint(['date','countdown','tides','moon','calendar','calview','hourly','greet']);applyWhen();night()}
  timerTick();spTickBar();renderStage(false);
 }
 /* night dimming */
@@ -887,6 +986,7 @@ function setEdit(on){if(on&&needPin(()=>setEdit(true)))return;editing=on;if(on){
 
 /* to-do ticking on the screen */
 stage.addEventListener('click',e=>{if(editing){if(e.target.closest('a'))e.preventDefault();const bx=e.target.closest('[data-bx]');if(bx){const el=bx.closest('.blk'),b=el&&blockOf(el);if(!b)return;adm=shown;if(bx.dataset.bx==='del')removeBlock(curScreen(),b.id);else{sel=b.id;openPanel('Widgets')}}return}
+ const cvb=e.target.closest('[data-cv]');if(cvb){const el=cvb.closest('.blk');if(el)cvTap(el.dataset.id,cvb.dataset.cv,cvb.dataset.v);return}
  const sb=e.target.closest('[data-sp]');if(sb){spTap(sb.dataset.sp,sb.dataset.v);return}
  const tb=e.target.closest('[data-t]');if(tb){const el=tb.closest('.blk');if(el)timerTap(el.dataset.id,tb.dataset.t);return}
  const li=e.target.closest('li[data-l]');if(!li)return;const L=cfg.todos.find(l=>l.id===li.dataset.l);if(!L)return;const it=L.items[+li.dataset.i];it.d=!it.d;if(SRV&&!SRV.auth){LS.set('bd.cfg.v1',cfg);srv('/api/tick',{method:'POST',json:{list:L.id,i:+li.dataset.i,d:it.d}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)SRV.v=j.v}).catch(()=>{})}else save();paint(['todo'])});
@@ -996,12 +1096,12 @@ P.Calendars=()=>`<h3>Calendars</h3><p>Add as many as you like. Paste a calendar'
  <p>Google and Outlook links usually can't be read by a page in a browser, because their servers block it. An imported file works but doesn't update by itself.</p>`;
 const gsCode=()=>String.raw`// Bedside dashboard feed. Reads your calendars and unread inbox mail. It changes nothing.
 const KEY = '${cfg.google.key}';
-const DAYS = 14;     // days of events to send
+const DAYS = 75;     // days of events to send, from a week before this month starts
 const MAIL = 10;     // unread messages to send
 
 function doGet(e) {
   if (!e || !e.parameter || e.parameter.key !== KEY) return out({error: 'wrong key'});
-  const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), -6);
   const to = new Date(from.getTime() + DAYS * 864e5), res = {v: 1, at: now.getTime(), cals: [], mail: null};
   const list = Calendar.CalendarList.list({minAccessRole: 'reader'}).items || [];
   for (const c of list) {
@@ -1212,12 +1312,12 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='imforget'){await IMK.set('');data.imAlbums=null;data.imStatus=null;await loadImmich();toast(SRV?'The Immich key is removed from your server.':'The Immich key is removed from this device.')}
  else if(a==='gsave'){const u=$('#gUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)){alertP('Paste the Web app URL from Apps Script. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}cfg.google.url=u;save();data.gStatus={ok:true,msg:'Connecting…'};renderPanel();await loadGoogle();return}
  else if(a==='gtest'){data.gStatus={ok:true,msg:'Checking…'};renderPanel();await loadGoogle();return}
- else if(a==='gdel'){cfg.google.url='';data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','mail'])}
+ else if(a==='gdel'){cfg.google.url='';data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','calview','mail'])}
  else if(a==='gkey'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again for a new key';return}cfg.google.key=rkey()}
  else if(a==='gcopy'){const ta=$('#gs'+i);try{await navigator.clipboard.writeText(ta.value);$('#gcStat').textContent='Script '+i+' copied.'}catch(err){ta.focus();ta.select();$('#gcStat').textContent='Copying isn’t allowed here. The script is selected, so press Ctrl+C.'}return}
  else if(a==='refresh'){loadWx();loadTide();loadCals();loadPhotos();loadImmich(true);renderStage(true)}
  else if(a==='addc'){const u=$('#cUrl').value.trim(),n=$('#cName').value.trim()||'Calendar';if(!/^(https?|webcal):\/\//i.test(u)){alertP('Paste a link that starts with https:// or webcal://');return}cfg.cals.push({id:uid(),name:n,url:u,text:'',color:pickColor(),on:true});save();loadCals()}
- else if(a==='delc'){const c=cfg.cals.splice(i,1)[0];delete data.cal[c.id];paint(['calendar'])}
+ else if(a==='delc'){const c=cfg.cals.splice(i,1)[0];delete data.cal[c.id];paint(['calendar','calview'])}
  else if(a==='delp'){if(SRV)await srv('/api/photos/'+encodeURIComponent(t.dataset.id),{method:'DELETE'});else await dbDel(t.dataset.id);await loadPhotos()}
  else if(a==='delall'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to remove all';return}for(const p of data.photos)await dbDel(p.id);await loadPhotos()}
  else if(a==='addi'){addItem(i);return}

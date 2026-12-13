@@ -4,7 +4,7 @@ services:
     container_name: home-dashboard
     restart: unless-stopped
     ports:
-      - "8095:8080"
+      - "9696:8080"
     environment:
       # Set this in a .env file next to this one (see .env.example). Never commit .env.
       ADMIN_PIN: ${ADMIN_PIN:?Set ADMIN_PIN in .env}

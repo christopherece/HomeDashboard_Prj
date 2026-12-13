@@ -20,8 +20,8 @@ It runs two ways:
 
 1. Copy `.env.example` to `.env` and set `ADMIN_PIN` to 6 or more digits. Never commit `.env`.
 2. Run `docker compose up -d --build`.
-3. On the dashboard screen, open `http://<server-address>:8095/`. Enter the PIN once to set it up.
-4. On your phone or laptop, open `http://<server-address>:8095/admin` to change screens, widgets, backgrounds and photos. Changes show on the dashboard within a few seconds.
+3. On the dashboard screen, open `http://<server-address>:9696/`. Enter the PIN once to set it up.
+4. On your phone or laptop, open `http://<server-address>:9696/admin` to change screens, widgets, backgrounds and photos. Changes show on the dashboard within a few seconds.
 
 Settings, photos and the Immich key are kept in the `dashboard-data` Docker volume. Back it up with your other volumes.
 
@@ -35,9 +35,9 @@ In Immich, make an API key (Account Settings, API Keys). If your version offers 
 
 Spotify needs Premium and your own free developer app at developer.spotify.com/dashboard (Web API and Web Playback SDK). Spotify only accepts redirect addresses that start with `https://`, or `http://127.0.0.1:<port>` on the same machine. So the dashboard screen needs to open the dashboard from an https address:
 
-- **A reverse proxy you already run** (Nginx Proxy Manager, Caddy, Traefik, or the one in front of Immich): add a host such as `dashboard.example.com` with a certificate, pointing to port 8095. Turn off response buffering for `/api/events` if your proxy buffers.
-- **Nginx Proxy Manager**: Hosts, Proxy Hosts, Add Proxy Host. Domain: a name that points to your server, such as `dashboard.example.com`. Scheme `http`, forward to the server's address and port 8095 (or `home-dashboard` and port 8080 if both share a Docker network). On the SSL tab, request a Let's Encrypt certificate and tick Force SSL. If the name only points inside your home, use the DNS Challenge. If it's reachable from the internet, add an Access List that allows only your home network, because anyone with the address could otherwise see the dashboard.
-- **Tailscale**, if you use it on the server and the dashboard device: `tailscale serve --bg 8095` gives an `https://<machine>.<tailnet>.ts.net` address.
+- **A reverse proxy you already run** (Nginx Proxy Manager, Caddy, Traefik, or the one in front of Immich): add a host such as `dashboard.example.com` with a certificate, pointing to port 9696. Turn off response buffering for `/api/events` if your proxy buffers.
+- **Nginx Proxy Manager**: Hosts, Proxy Hosts, Add Proxy Host. Domain: a name that points to your server, such as `dashboard.example.com`. Scheme `http`, forward to the server's address and port 9696 (or `home-dashboard` and port 8080 if both share a Docker network). On the SSL tab, request a Let's Encrypt certificate and tick Force SSL. If the name only points inside your home, use the DNS Challenge. If it's reachable from the internet, add an Access List that allows only your home network, because anyone with the address could otherwise see the dashboard.
+- **Tailscale**, if you use it on the server and the dashboard device: `tailscale serve --bg 9696` gives an `https://<machine>.<tailnet>.ts.net` address.
 
 Then register that address with a trailing slash, for example `https://dashboard.example.com/`, as the Redirect URI. Admin, Spotify shows the exact address to copy. Sign in on the dashboard device itself. The Spotify sign-in stays in that browser.
 

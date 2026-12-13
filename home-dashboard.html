@@ -133,6 +133,8 @@ button{cursor:pointer}
 .cvm .mt em{font-style:normal;color:var(--soft)}
 .cvm .more{font-size:.85em;color:var(--soft);padding-left:4px}
 .cv .smp{font-size:12px;color:var(--faint)}
+.glist{list-style:none;padding:0;margin:0 0 8px}.glist li{display:flex;align-items:center;gap:8px;padding:4px 0}.glist i{width:12px;height:12px;border-radius:50%;flex:none}.glist small{color:#93b2ac}
+.cvm .md{cursor:pointer}
 body.look-mirror .cvh .sg{background:rgba(255,255,255,.08)}
 body.look-mirror .cvb .ev{background:color-mix(in srgb,var(--c) 22%,#000)}
 /* greeting */
@@ -582,7 +584,8 @@ async function loadGoogle(){
   let j;try{j=await r.json()}catch(e){throw new Error('The link didn’t return dashboard data. Check that you copied the Web app URL that ends in /exec.')}
   if(j.error==='wrong key')throw new Error('The key in your script doesn’t match. Copy the script again and redeploy it as a new version.');if(j.error)throw new Error(String(j.error));
   for(const c of j.cals||[])for(const e of c.events||[]){e.s=e.all?parseLocal(e.s):new Date(e.s);e.e=e.all?parseLocal(e.e):new Date(e.e)}
-  j._t=Date.now();data.g=j;LS.set('bd.g',j);data.gStatus={ok:true,msg:`Connected. ${(j.cals||[]).length} calendars and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`}}
+  j._t=Date.now();data.g=j;LS.set('bd.g',j);const nEv=(j.cals||[]).reduce((a,c)=>a+(c.events||[]).length,0),bad=(j.cals||[]).filter(c=>c.err);
+  data.gStatus={ok:!(j.v<2)&&!bad.length,old:j.v<2,msg:`Connected. ${(j.cals||[]).length} calendars with ${nEv} events, and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`+(j.v<2?' Google is still running the older script, which sends only the next 14 days and skips calendars you’ve unticked in Google Calendar. See Update the script below.':'')+(bad.length?' These calendars couldn’t be read: '+bad.map(c=>c.name).join(', ')+'.':'')}}
  catch(e){data.gStatus={ok:false,msg:e instanceof TypeError?(location.protocol==='file:'?'Couldn’t reach Google. Check the internet connection and the link.':'This preview can’t reach Google. It works when the page runs from the downloaded file.'):e.message};
   if(data.g&&data.g._t){for(const c of data.g.cals||[])for(const ev of c.events||[]){if(!(ev.s instanceof Date)){ev.s=ev.all?parseLocal(ev.s):new Date(ev.s);ev.e=ev.all?parseLocal(ev.e):new Date(ev.e)}}}}
  paint(['calendar','calview','mail']);if(tab==='Google')renderPanel();
@@ -702,7 +705,7 @@ const cvCol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#5fc4b4';
 function cvState(b){const def=CVV.includes(b.opts.view)?b.opts.view:'Week';let st=CV[b.id];
  if(!st||st.def!==def||(Date.now()-st.at>5*6e4&&(st.view!==def||st.off)))st=CV[b.id]={def,view:def,off:0,at:Date.now()};return st}
 function cvTap(id,k,v){const el=$(`#stage .blk[data-id="${id}"]`),b=el&&blockOf(el);if(!b)return;const st=cvState(b);st.at=Date.now();
- if(k==='view'&&CVV.includes(v)){st.view=v;st.off=0}else if(k==='prev')st.off--;else if(k==='next')st.off++;else if(k==='today')st.off=0;fillBlock(el)}
+ if(k==='view'&&CVV.includes(v)){st.view=v;st.off=0}else if(k==='day'&&/^-?\d+$/.test(v||'')){st.view='Day';st.off=+v}else if(k==='prev')st.off--;else if(k==='next')st.off++;else if(k==='today')st.off=0;fillBlock(el)}
 function cvRange(b,st,now){const ws=b.opts.wk==='Sunday'?0:1,t=startDay(now),wkStart=(d,w)=>addD(d,-((d.getDay()-w+7)%7));
  if(st.view==='Day')return {a:addD(t,st.off),n:1};
  if(st.view==='Work week')return {a:addD(wkStart(t,1),st.off*7),n:5};
@@ -718,11 +721,11 @@ const hrLbl=h=>cfg.h24?pad(h%24)+':00':((h%12)||12)+(h%24<12?' am':' pm');
 R.calview=b=>{const now=new Date(),st=cvState(b),r=cvRange(b,st,now),z=addD(r.a,r.n),{list,sample}=calEvents(b.opts);
  const vis=list.filter(e=>e.e>r.a&&e.s<z).sort((x,y)=>x.s-y.s||(y.e-y.s)-(x.e-x.s));
  const head=`<div class="cvh"><b class="cvt">${esc(cvTitle(st,r))}</b><div class="sg"><button type="button" data-cv="prev" aria-label="Back">‹</button><button type="button" data-cv="today" class="${st.off?'':'on'}">Today</button><button type="button" data-cv="next" aria-label="Forward">›</button></div><div class="sg">${CVV.map(v=>`<button type="button" data-cv="view" data-v="${v}" class="${st.view===v?'on':''}">${v}</button>`).join('')}</div></div>`;
- const foot=sample?'<div class="smp">Sample events. Add your calendars in Admin.</div>':'';
+ const foot=sample?'<div class="smp">Sample events. Add your calendars in Admin.</div>':data.g&&data.g.v<2&&gOn()?'<div class="smp">Google is sending only the next 14 days. Update the script in Admin, Google.</div>':'';
  if(st.view==='Month'){const per=Math.max(1,+b.opts.perday||3),ws=r.a.getDay();let h='';
   for(let i=0;i<7;i++)h+=`<div class="wd">${DAYS[(ws+i)%7]}</div>`;
   for(let i=0;i<r.n;i++){const d=addD(r.a,i),de=addD(d,1),evs=vis.filter(e=>e.s<de&&e.e>d),k=evs.length>per?per-1:per;
-   h+=`<div class="md${sameDay(d,now)?' today':''}${d.getMonth()!==r.m.getMonth()?' oth':''}"><span class="dn">${d.getDate()}</span>${evs.slice(0,k).map(e=>isAllDay(e)?`<div class="ch" style="--c:${cvCol(e.c)}">${esc(e.t)}</div>`:`<div class="mt" style="--c:${cvCol(e.c)}"><i></i><em>${fmtT(e.s,true)}</em>${esc(e.t)}</div>`).join('')}${evs.length>k?`<div class="more">${evs.length-k} more</div>`:''}</div>`}
+   h+=`<div data-cv="day" data-v="${dIdx(d,startDay(now))}" class="md${sameDay(d,now)?' today':''}${d.getMonth()!==r.m.getMonth()?' oth':''}"><span class="dn">${d.getDate()}</span>${evs.slice(0,k).map(e=>isAllDay(e)?`<div class="ch" style="--c:${cvCol(e.c)}">${esc(e.t)}</div>`:`<div class="mt" style="--c:${cvCol(e.c)}"><i></i><em>${fmtT(e.s,true)}</em>${esc(e.t)}</div>`).join('')}${evs.length>k?`<div class="more">${evs.length-k} more</div>`:''}</div>`}
   return `<div class="cv">${head}<div class="cvm" style="--w:${r.w}">${h}</div>${foot}</div>`}
  // time grid
  const days=[...Array(r.n)].map((_,i)=>addD(r.a,i));
@@ -1103,19 +1106,28 @@ const MAIL = 10;     // unread messages to send
 function doGet(e) {
   if (!e || !e.parameter || e.parameter.key !== KEY) return out({error: 'wrong key'});
   const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), -6);
-  const to = new Date(from.getTime() + DAYS * 864e5), res = {v: 1, at: now.getTime(), cals: [], mail: null};
-  const list = Calendar.CalendarList.list({minAccessRole: 'reader'}).items || [];
+  const to = new Date(from.getTime() + DAYS * 864e5);
+  const res = {v: 2, at: now.getTime(), from: from.toISOString(), to: to.toISOString(), cals: [], mail: null};
+  let list = [], page;
+  do {  // every calendar in your list, including ones unticked in Google Calendar
+    const r = Calendar.CalendarList.list({maxResults: 250, pageToken: page});
+    list = list.concat(r.items || []); page = r.nextPageToken;
+  } while (page);
   for (const c of list) {
-    if (c.hidden || c.selected === false) continue;
-    let evs = [];
+    let evs = [], err = '';
     try {
-      evs = (Calendar.Events.list(c.id, {timeMin: from.toISOString(), timeMax: to.toISOString(),
-        singleEvents: true, orderBy: 'startTime', maxResults: 250}).items || [])
-        .filter(x => x.status !== 'cancelled')
-        .map(x => ({t: x.summary || '(No title)', s: x.start.dateTime || x.start.date,
-          e: x.end.dateTime || x.end.date, all: !x.start.dateTime}));
-    } catch (err) {}
-    res.cals.push({id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, events: evs});
+      let tok;
+      do {
+        const r = Calendar.Events.list(c.id, {timeMin: from.toISOString(), timeMax: to.toISOString(),
+          singleEvents: true, orderBy: 'startTime', maxResults: 2500, pageToken: tok});
+        evs = evs.concat((r.items || []).filter(x => x.status !== 'cancelled' && x.start)
+          .map(x => ({t: x.summary || '(Busy)', s: x.start.dateTime || x.start.date,
+            e: (x.end && (x.end.dateTime || x.end.date)) || x.start.dateTime || x.start.date, all: !x.start.dateTime})));
+        tok = r.nextPageToken;
+      } while (tok);
+    } catch (e2) { err = String(e2 && e2.message || e2).slice(0, 200); }
+    res.cals.push({id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor,
+      hidden: !!c.hidden, sel: c.selected !== false, err: err, events: evs});
   }
   const inbox = Gmail.Users.Labels.get('me', 'INBOX');
   const msgs = Gmail.Users.Messages.list('me', {labelIds: ['INBOX', 'UNREAD'], maxResults: MAIL}).messages || [];
@@ -1135,9 +1147,11 @@ const gsManifest=()=>JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOpti
  oauthScopes:['https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/gmail.readonly'],
  dependencies:{enabledAdvancedServices:[{userSymbol:'Calendar',serviceId:'calendar',version:'v3'},{userSymbol:'Gmail',serviceId:'gmail',version:'v1'}]},
  webapp:{executeAs:'USER_DEPLOYING',access:'ANYONE_ANONYMOUS'}},null,2);
-P.Google=()=>{if(!cfg.google.key){cfg.google.key=rkey();save()}const G=cfg.google,st=data.gStatus;return `<h3>Google Calendar and Gmail</h3>
+P.Google=()=>{if(!cfg.google.key){cfg.google.key=rkey();save()}const G=cfg.google,st=data.gStatus,gl=data.g&&data.g.cals||[];return `<h3>Google Calendar and Gmail</h3>
  <p>This uses a small script that runs in your own Google account, free. It reads your calendars and unread inbox mail and hands them to this dashboard. It can't send, change or delete anything.</p>
- ${G.url?`<p class="status ${st&&!st.ok?'bad':''}">${esc(st?st.msg:'Not read yet.')}</p><div class="btns"><button class="btn pri" data-a="gtest">Check now</button><button class="btn dan" data-a="gdel">Disconnect</button></div>`:''}
+ ${G.url||(SRV&&G.srv)?`<p class="status ${st&&!st.ok?'bad':''}">${esc(st?st.msg:'Not read yet.')}</p><div class="btns"><button class="btn pri" data-a="gtest">Check now</button><button class="btn dan" data-a="gdel">Disconnect</button></div>
+ ${gl.length?`<h3>Calendars Google sent</h3><p>Each calendar widget shows all of these unless you tick only some in the widget’s settings.</p><ul class="glist">${gl.map(c=>`<li><i style="background:${esc(cvCol(c.color))}"></i>${esc(c.name)} <small>${c.err?'couldn’t be read':(c.events||[]).length+' events'}${c.sel===false?', unticked in Google Calendar':''}</small></li>`).join('')}</ul>`:''}
+ ${st&&st.old?`<h3>Update the script</h3><ol class="steps"><li>In Apps Script, replace all of Code.gs with Script 1 below and press Save.</li><li>Choose Deploy, Manage deployments, then the pencil to edit.</li><li>Under Version, pick New version (not the old number), then Deploy. The /exec link stays the same.</li><li>Come back here and press Check now.</li></ol>`:''}`:''}
  <h3>Set it up once</h3><ol class="steps">
  <li>On a computer, open script.google.com while signed in to your Gmail, and choose New project.</li>
  <li>Select all the code there and replace it with Script 1 below.</li>

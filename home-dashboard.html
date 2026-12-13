@@ -96,12 +96,23 @@ button{cursor:pointer}
 .cal .e .ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* todo */
-.todo ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
-.todo li{display:flex;align-items:center;gap:.7em;min-height:44px;font-size:clamp(15px,7cqh,24px);border-bottom:1px solid var(--line);cursor:pointer}
-.todo li .bx{width:1.2em;height:1.2em;border-radius:6px;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
-.todo li.dn{color:var(--faint);text-decoration:line-through}
+.todo ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:clamp(4px,1.2cqh,8px)}
+.todo .pg{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin:0 0 clamp(6px,2cqh,12px);overflow:hidden;flex:none}
+.todo .pg i{display:block;height:100%;border-radius:5px;background:var(--sea);transition:width .4s}
+.todo li{display:flex;align-items:center;gap:.65em;min-height:44px;padding:.3em .6em;border-radius:14px;background:rgba(255,255,255,.06);font-size:clamp(15px,6.5cqh,23px);line-height:1.25}
+.todo li[data-l]{cursor:pointer}
+.todo li .bx{width:1.15em;height:1.15em;border-radius:50%;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.todo li .tx{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.todo li .du{flex:none;font-size:.68em;color:var(--soft);background:rgba(255,255,255,.08);border-radius:999px;padding:.15em .6em}
+.todo li .du.late{color:#1b0f0b;background:var(--acc)}
+.todo li.sub{margin-left:1.3em;font-size:.92em}
+.todo li.dn{background:none;color:var(--faint)}
+.todo li.dn .tx{text-decoration:line-through}
 .todo li.dn .bx{background:var(--sea);border-color:var(--sea)}
-.todo li.dn .bx::after{content:"";width:.35em;height:.6em;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.todo li.dn .bx::after{content:"";width:.3em;height:.55em;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.todo .all{margin:auto;text-align:center;color:var(--soft);font-size:clamp(15px,7cqh,24px)}
+.todo .all b{display:block;color:var(--ink);font-size:1.3em;font-weight:500}
+.todo .src{font-size:12px;color:var(--faint);margin-top:6px;flex:none}
 
 /* photos */
 .photos{padding:0}
@@ -184,7 +195,7 @@ body.look-mirror .fc .mx,body.look-mirror .fc .mn,body.look-mirror .fc .rp{font-
 body.look-mirror .fc .rp{color:var(--soft);min-width:5.2em}
 body.look-mirror .cal .day{text-transform:uppercase;letter-spacing:.12em;font-size:clamp(11px,4.5cqh,14px);font-weight:500}
 body.look-mirror .cal .e i{background:#fff!important;opacity:.55;width:.4em;height:.4em}
-body.look-mirror .todo li{border-color:var(--line)}
+body.look-mirror .todo li{background:none;border-bottom:1px solid var(--line);border-radius:0}
 
 /* look: Photo bar (a frosted strip along the bottom over the photos) */
 body.look-strip .blk.panel,body.look-strip.pbg .blk.panel{background:none;box-shadow:none}
@@ -202,7 +213,8 @@ body.look-strip .cal .e{font-size:clamp(13px,12cqh,20px)}
 #bg img.kb{animation:kb 40s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
 #bg .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6))}
-body.pbg .blk.panel{background:rgba(3,15,17,.55);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+body.pbg .blk.panel{background:var(--tint,rgba(3,15,17,.55));box-shadow:0 10px 30px rgba(0,0,0,.28)}
+body.scn .blk.panel{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 body.pbg .blk{text-shadow:0 1px 14px rgba(0,0,0,.6)}
 body.pbg .t-clock .t{font-weight:300}
 .media{padding:0}
@@ -410,7 +422,7 @@ const TYPES={
  hourly:{name:'Next hours',d:'Temperature and rain by the hour.',opts:{hours:12}},
  calendar:{name:'Calendar',d:'What’s coming up from your calendars.',opts:{days:3,max:8,cals:''}},
  calview:{name:'Calendar views',d:'A day, work week, week or month grid, like Teams or Outlook. Switch views on the screen.',opts:{view:'Week',wk:'Monday',from:7,to:21,perday:3,cals:''}},
- todo:{name:'To-do list',d:'Tick things off on the screen.',opts:{list:''}},
+ todo:{name:'To-do list',d:'Your own list to tick on the screen, or a list from Google Tasks that you change on your phone.',opts:{list:''}},
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
  photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'This device'}},
@@ -432,7 +444,7 @@ const FIELDS={
  hourly:[['hours','Hours to show','num',6,24]],
  calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
  calview:[['view','Starts on this view','select',['Day','Work week','Week','Month']],['wk','Week starts on','select',['Monday','Sunday']],['from','Day starts at (hour, 0 to 23)','num',0,23],['to','Day ends at (hour, 1 to 24)','num',1,24],['perday','Events shown in each month day','num',1,8],['cals','Calendars','cals']],
- todo:[['list','List','list']],
+ todo:[['list','List (yours, or from Google Tasks)','list']],
  photos:[['source','Photos from','select',['This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
  timer:[['label','Name','text']],
  spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
@@ -464,7 +476,7 @@ const TPL={
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
 const ALLDAYS=[0,1,2,3,4,5,6];
-function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'||k==='flip'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':'scene',bgColor:k==='mirror'?'#000000':k==='flip'?'#141416':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
+function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'||k==='flip'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':k==='harbour'?'scene':'harbourday',bgColor:k==='mirror'?'#000000':k==='flip'?'#141416':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
 function linkLists(sc){for(const b of sc.blocks)if(b.type==='todo'&&!cfg_lists().some(l=>l.id===b.opts.list)){const L=cfg_lists(),want=sc.tpl==='kitchen'?L.find(l=>/shop/i.test(l.name)):null;b.opts.list=(want||L[0]||{}).id||''}return sc}
 let cfg_lists=()=>[];
 function defaults(){
@@ -608,10 +620,10 @@ async function loadGoogle(){
   if(j.error==='wrong key')throw new Error('The key in your script doesn’t match. Copy the script again and redeploy it as a new version.');if(j.error)throw new Error(String(j.error));
   for(const c of j.cals||[])for(const e of c.events||[]){e.s=e.all?parseLocal(e.s):new Date(e.s);e.e=e.all?parseLocal(e.e):new Date(e.e)}
   j._t=Date.now();data.g=j;LS.set('bd.g',j);const nEv=(j.cals||[]).reduce((a,c)=>a+(c.events||[]).length,0),bad=(j.cals||[]).filter(c=>c.err);
-  data.gStatus={ok:!(j.v<2)&&!bad.length,old:j.v<2,msg:`Connected. ${(j.cals||[]).length} calendars with ${nEv} events, and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`+(j.v<2?' Google is still running the older script, which sends only the next 14 days and skips calendars you’ve unticked in Google Calendar. See Update the script below.':'')+(bad.length?' These calendars couldn’t be read: '+bad.map(c=>c.name).join(', ')+'.':'')}}
+  data.gStatus={ok:!(j.v<3)&&!bad.length&&!j.tasksErr,old:j.v<3,msg:`Connected. ${(j.cals||[]).length} calendars with ${nEv} events, ${j.tasks?j.tasks.length+' task lists, ':''}and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`+(j.v<2?' Google is still running the older script, which sends only the next 14 days and skips calendars you’ve unticked in Google Calendar. See Update the script below.':j.v<3?' Google is still running the script from before Google Tasks, so your task lists aren’t sent yet. See Update the script below.':'')+(j.tasksErr?' Google Tasks couldn’t be read. '+tErr(j.tasksErr):'')+(bad.length?' These calendars couldn’t be read: '+bad.map(c=>c.name).join(', ')+'.':'')}}
  catch(e){data.gStatus={ok:false,msg:e instanceof TypeError?(location.protocol==='file:'?'Couldn’t reach Google. Check the internet connection and the link.':'This preview can’t reach Google. It works when the page runs from the downloaded file.'):e.message};
   if(data.g&&data.g._t){for(const c of data.g.cals||[])for(const ev of c.events||[]){if(!(ev.s instanceof Date)){ev.s=ev.all?parseLocal(ev.s):new Date(ev.s);ev.e=ev.all?parseLocal(ev.e):new Date(ev.e)}}}}
- paint(['calendar','calview','mail']);if(tab==='Google')renderPanel();
+ paint(['calendar','calview','mail','todo']);if(tab==='Google')renderPanel();
 }
 const gcals=()=>(data.g&&data.g.cals||[]).map(c=>({id:'g:'+c.id,name:c.name,color:c.color,events:c.events||[]}));
 function sampleEvents(){const d=startDay(new Date()),at=(dd,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+dd,h,m);
@@ -789,8 +801,20 @@ R.calview=b=>{const now=new Date(),st=cvState(b),r=cvRange(b,st,now),z=addD(r.a,
   if(sameDay(d,now)){const nh=now.getHours()+now.getMinutes()/60;if(nh>=hs&&nh<=he)out+=`<div class="now" style="top:${pct(nh)}"></div>`}
   cols+=`<div class="col${sameDay(d,now)?' today':''}" style="--h:${H}">${out}</div>`});
  return `<div class="cv">${head}<div class="cvg" style="--n:${r.n}">${dh}<span></span><div class="cvad">${ad}</div><div class="cvb" style="--n:${r.n}"><div class="gu">${gu}</div>${cols}</div></div>${foot}</div>`};
-R.todo=b=>{const L=cfg.todos.find(l=>l.id===b.opts.list)||cfg.todos[0];if(!L)return '<div class="fill muted">Add a list in Admin, Lists.</div>';
- return `<div class="lbl">${esc(L.name)}<small>${L.items.filter(i=>!i.d).length} to do</small></div><ul>${L.items.map((it,i)=>`<li data-l="${esc(L.id)}" data-i="${i}" class="${it.d?'dn':''}"><span class="bx"></span>${esc(it.t)}</li>`).join('')}</ul>`};
+const gTaskLists=()=>(data.g&&data.g.tasks)||[];
+const tErr=e=>/not defined/i.test(e)?'Script 2 (appsscript.json) wasn’t updated. Paste it too, then deploy a new version.':/permission|insufficient|scope/i.test(e)?'Google needs you to allow access to Google Tasks. In Apps Script press Run, then Allow, and deploy a new version.':e;
+const dueTag=x=>{if(!x)return '';const d=parseLocal(String(x).slice(0,10));if(isNaN(d))return '';const k=Math.round((startDay(d)-startDay(new Date()))/864e5);return `<span class="du${k<0?' late':''}">${k<0?'Overdue':esc(dayName(d))}</span>`};
+function todoHtml(name,items,lid){const left=items.filter(i=>!i.d).length,tot=items.length,ord=[...items.filter(i=>!i.d),...items.filter(i=>i.d)];
+ return `<div class="lbl">${esc(name)}<small>${tot?(left?left+' to do':'All done'):''}</small></div>${tot?`<div class="pg"><i style="width:${Math.round((tot-left)/tot*100)}%"></i></div>`:''}${left||tot?`<ul>${ord.map(it=>`<li${lid?` data-l="${esc(lid)}" data-i="${it.i}"`:''} class="${it.d?'dn':''}${it.sub?' sub':''}"><span class="bx"></span><span class="tx">${esc(it.t)}</span>${it.d?'':dueTag(it.due)}</li>`).join('')}</ul>`:'<div class="all"><b>Nothing to do</b>Enjoy the free time.</div>'}`}
+R.todo=b=>{const id=String(b.opts.list||'');
+ if(id.startsWith('gt:')){const want=id.slice(3),G=data.g;
+  if(!gOn())return '<div class="lbl">Google Tasks</div><div class="fill muted">Connect Google in Admin, Google, to show your Google Tasks here.</div>';
+  if(!G)return `<div class="lbl">Google Tasks</div><div class="fill muted">${esc(data.gStatus&&!data.gStatus.ok?data.gStatus.msg:'Loading your tasks…')}</div>`;
+  if(!G.tasks)return `<div class="lbl">Google Tasks</div><div class="fill muted">${esc(G.tasksErr?'Google Tasks couldn’t be read. '+tErr(G.tasksErr):'Copy the new scripts in Admin, Google, and deploy a new version to show Google Tasks.')}</div>`;
+  const L=G.tasks.find(l=>l.id===want)||G.tasks[0];if(!L)return '<div class="lbl">Google Tasks</div><div class="fill muted">You have no task lists in Google Tasks yet.</div>';
+  return todoHtml(L.name,(L.items||[]).map(it=>({t:it.t,d:!!it.d,due:it.due,sub:!!it.p})),'')+'<div class="src">From Google Tasks</div>'}
+ const L=cfg.todos.find(l=>l.id===id)||cfg.todos[0];if(!L)return '<div class="fill muted">Add a list in Admin, Lists.</div>';
+ return todoHtml(L.name,L.items.map((it,i)=>({t:it.t,d:it.d,i})),L.id)};
 R.photos=b=>pool(b.opts.source).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos.<br>They stay on this device.'}</div>`;
 R.mail=b=>{const G=data.g;
  if(!gOn())return `<div class="lbl">Inbox</div><div class="fill"><div class="n big">3</div><div class="muted">unread</div><div class="m"><b>Sam Taylor</b><span>9:12 am</span>${b.opts.subj?'<em>Saturday sailing?</em>':''}</div><div class="m"><b>Power company</b><span>Yesterday</span>${b.opts.subj?'<em>Your bill is ready</em>':''}</div></div><div class="note-s">Sample mail. Connect Gmail in Admin, Google.</div>`;
@@ -967,13 +991,82 @@ const SCENE=(()=>{let r=7,st='';const rnd=()=>(r=(r*9301+49297)%233280)/233280;
  <rect y="644" width="1600" height="256" fill="url(#wtG)"/>
  <g stroke="#efe9d4" stroke-linecap="round" opacity=".3">${[0,1,2,3,4,5,6].map(i=>`<line x1="${1222-i*7}" x2="${1278+i*7}" y1="${676+i*28}" y2="${676+i*28}" stroke-width="${(3-i*.3).toFixed(1)}"/>`).join('')}</g>
  <g fill="#f4d58d" opacity=".75">${city}</g></svg>`})();
+/* flat drawn scenes, our own, drawn in code */
+const SCN={
+ harbourday:{name:'Harbour by day',tint:'rgba(7,46,66,.5)'},
+ hills:{name:'Sunny hills',tint:'rgba(16,52,34,.5)'},
+ beach:{name:'Beach',tint:'rgba(6,56,74,.48)'},
+ lake:{name:'Mountain lake',tint:'rgba(30,38,82,.48)'},
+ dunes:{name:'Sunset dunes',tint:'rgba(74,28,26,.46)'},
+ autumn:{name:'Autumn',tint:'rgba(70,32,16,.48)'},
+ pastel:{name:'Soft shapes',tint:'rgba(42,44,74,.46)'}};
+const svgW=(defs,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+const lg=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c?`<stop offset=".7" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>`:`<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
+const cloud=(x,y,k,o=.92)=>`<g fill="#fff" opacity="${o}" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="90" ry="34"/><ellipse cx="-50" cy="8" rx="56" ry="26"/><ellipse cx="55" cy="6" rx="62" ry="28"/><ellipse cx="10" cy="-22" rx="52" ry="34"/></g>`;
+const sun=(x,y,r,c,halo)=>`<circle cx="${x}" cy="${y}" r="${r*2.2}" fill="${halo||c}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r*1.5}" fill="${halo||c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const tree=(x,y,k,leaf,trunk)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-5" y="-10" width="10" height="44" rx="3" fill="${trunk}"/><circle cx="0" cy="-34" r="34" fill="${leaf}"/></g>`;
+const pine=(x,y,k,c)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-120L38-40H20L52 20H-52L-20-40H-38Z" fill="${c}"/>`;
+const boat=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-40 0H40L28 14H-28Z" fill="#f7f3ea"/><path d="M0-4V-86L34-6Z" fill="#fff"/><path d="M-4-6V-70L-30-6Z" fill="#ffd9c7"/></g>`;
+const SCNSVG={
+ harbourday:()=>svgW(lg('a','#8fd0f0','#d6f0fa','#f3fbff')+lg('w','#3aa6c8','#1f7fa6'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(1290,170,58,'#fff2b8','#ffe58a')}${cloud(300,170,1.2)}${cloud(820,120,.8,.85)}${cloud(1480,300,.9,.8)}
+ <path d="M0 600C140 586 260 560 330 548V600Z" fill="#9db9c6"/><g fill="#a9c3cf">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${20+i*30}" y="${600-[40,70,52,96,60,120,84,66,48,30][i]}" width="24" height="${[40,70,52,96,60,120,84,66,48,30][i]}"/>`).join('')}</g>
+ <path d="M520 604C700 520 820 452 880 446C940 452 1060 520 1240 604Z" fill="#6f9f8c"/><path d="M856 452Q880 438 904 452Q880 446 856 452Z" fill="#88b29f"/>
+ <rect y="600" width="1600" height="300" fill="url(#w)"/><g stroke="#fff" stroke-linecap="round" opacity=".35" stroke-width="4">${[0,1,2,3,4,5].map(i=>`<line x1="${120+i*230}" x2="${190+i*230}" y1="${660+(i%3)*70}" y2="${660+(i%3)*70}"/>`).join('')}</g>
+ ${boat(420,640,1)}${boat(1100,700,1.3)}${boat(1380,628,.7)}`),
+ hills:()=>svgW(lg('a','#7cc8f2','#cdeefc','#e9f8ff'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(1240,190,70,'#ffd45e','#ffe38a')}${cloud(260,190,1.1)}${cloud(700,120,.8,.85)}${cloud(1500,330,1)}
+ <path d="M0 520C260 430 520 450 760 500C1000 550 1300 430 1600 470V900H0Z" fill="#a8d88f"/>
+ <path d="M0 610C300 520 560 560 820 600C1080 640 1340 540 1600 580V900H0Z" fill="#7cc06a"/>
+ ${tree(980,560,1,'#4f9e4d','#7a5a3a')}${tree(1060,575,.8,'#5aab55','#7a5a3a')}${tree(320,600,.9,'#4f9e4d','#7a5a3a')}
+ <path d="M0 720C320 640 620 690 900 720C1180 750 1400 690 1600 700V900H0Z" fill="#5aa652"/>
+ <path d="M0 820C400 770 800 800 1100 830C1300 850 1460 820 1600 810V900H0Z" fill="#46914a"/>
+ <path d="M700 900C740 820 800 760 880 720" stroke="#e8d7a6" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>`),
+ beach:()=>svgW(lg('a','#6fc6ee','#bfe8f7','#fde9cb')+lg('w','#40bccd','#1c93b3'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(1180,250,64,'#fff1b0','#ffd98a')}${cloud(380,160,1)}${cloud(1450,120,.75,.85)}
+ <rect y="520" width="1600" height="380" fill="url(#w)"/><rect y="520" width="1600" height="8" fill="#e9fbff" opacity=".6"/>
+ <g stroke="#fff" stroke-linecap="round" opacity=".45" stroke-width="5" fill="none">${[0,1,2,3].map(i=>`<path d="M${200+i*330} ${580+i*28}q40-14 80 0t80 0"/>`).join('')}</g>
+ <path d="M0 700C300 650 600 690 900 740C1150 780 1400 760 1600 720V900H0Z" fill="#f6dfaa"/><path d="M0 700C300 650 600 690 900 740C1150 780 1400 760 1600 720" stroke="#fff" stroke-width="10" fill="none" opacity=".6"/>
+ <path d="M0 800C400 760 900 800 1600 790V900H0Z" fill="#efd095"/>
+ <path d="M250 800C262 700 250 600 214 500" stroke="#8b5e3c" stroke-width="22" fill="none" stroke-linecap="round"/>
+ <g fill="#2f9a5a">${[[-150,40],[-80,-60],[20,-70],[110,0],[60,70]].map(([dx,dy])=>`<path d="M214 500Q${214+dx*.5} ${500+dy*.5-40} ${214+dx} ${500+dy}Q${214+dx*.55} ${500+dy*.55+22} 214 500Z"/>`).join('')}</g>
+ <g transform="translate(1180 790)"><path d="M-70 0A70 70 0 0 1 70 0Z" fill="#ff8a5c"/><path d="M-70 0A70 70 0 0 1 -23 -66L0 0Z" fill="#fff" opacity=".85"/><path d="M23 -66A70 70 0 0 1 70 0L0 0Z" fill="#fff" opacity=".85"/><rect x="-3" y="-90" width="6" height="110" fill="#6b4a33"/></g>`),
+ lake:()=>svgW(lg('a','#a9c6f2','#e6dcf3','#fbe9ec')+lg('w','#8db4e0','#5d86c2'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(420,230,52,'#fff6dc','#ffe8c0')}${cloud(1250,170,.9,.8)}
+ <path d="M0 560L260 320L420 450L640 230L900 520L1100 340L1360 560Z" fill="#8a96cc"/>
+ <path d="M600 280L640 230L680 280L660 272L640 290L620 272Z" fill="#fff"/><path d="M228 350L260 320L292 350L272 344L260 356L246 344Z" fill="#fff"/><path d="M1070 368L1100 340L1130 368L1112 362L1100 374L1088 362Z" fill="#fff"/>
+ <path d="M700 560L1000 300L1180 430L1380 260L1600 470V560Z" fill="#6f7cb8"/><path d="M1350 290L1380 260L1410 290L1392 284L1380 296L1368 284Z" fill="#fff"/>
+ <rect y="560" width="1600" height="340" fill="url(#w)"/>
+ <g opacity=".28" transform="translate(0 1120) scale(1 -1)"><path d="M0 560L260 320L420 450L640 230L900 520L1100 340L1360 560Z" fill="#8a96cc"/><path d="M700 560L1000 300L1180 430L1380 260L1600 470V560Z" fill="#6f7cb8"/></g>
+ <g stroke="#fff" opacity=".4" stroke-width="4" stroke-linecap="round">${[0,1,2,3,4].map(i=>`<line x1="${300+i*260}" x2="${360+i*260}" y1="${640+(i%2)*80}" y2="${640+(i%2)*80}"/>`).join('')}</g>
+ ${[40,110,170,230].map((x,i)=>pine(x,600+i%2*20,.9+(i%2)*.2,'#2e5a5c')).join('')}${[1380,1450,1520,1580].map((x,i)=>pine(x,610-i%2*18,1+(i%2)*.25,'#294f55')).join('')}
+ <path d="M0 860C300 820 700 850 1000 870C1250 885 1450 860 1600 850V900H0Z" fill="#3f6f64"/>`),
+ dunes:()=>svgW(lg('a','#ff8e72','#ffc28a','#ffe2a8'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(800,430,120,'#fff0c4','#ffe1a0')}
+ <g fill="#fff" opacity=".35">${[[280,180],[1280,140]].map(([x,y])=>`<rect x="${x}" y="${y}" width="200" height="14" rx="7"/><rect x="${x+60}" y="${y+26}" width="160" height="12" rx="6"/>`).join('')}</g>
+ <path d="M0 560C240 470 460 470 700 560C900 520 1200 450 1600 540V900H0Z" fill="#f6a865"/>
+ <path d="M0 650C300 560 520 590 760 660C1000 600 1300 590 1600 640V900H0Z" fill="#e88c55"/>
+ <path d="M0 760C260 690 560 700 820 770C1080 720 1360 700 1600 740V900H0Z" fill="#cf7148"/>
+ <path d="M0 850C400 800 900 820 1600 840V900H0Z" fill="#a9573e"/>
+ <g transform="translate(1230 700)" fill="#3f7a4a"><rect x="-10" y="-120" width="20" height="130" rx="10"/><path d="M-10-60H-40V-100" stroke="#3f7a4a" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10-40H38V-80" stroke="#3f7a4a" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`),
+ autumn:()=>svgW(lg('a','#ffd39a','#ffe9c4','#fff6e4'),`<rect width="1600" height="900" fill="url(#a)"/>${sun(1300,200,60,'#fff3d2','#ffdca0')}${cloud(400,150,.9,.7)}
+ <path d="M0 540C300 460 600 480 900 530C1200 580 1400 500 1600 520V900H0Z" fill="#f0b778"/>
+ ${[[180,560,'#e0703f'],[260,575,'#f2a33a'],[700,540,'#d9553b'],[1180,575,'#f2a33a'],[1260,565,'#e0703f']].map(([x,y,c])=>tree(x,y,.9,c,'#7b4a2e')).join('')}
+ <path d="M0 640C340 560 640 600 960 650C1250 695 1440 620 1600 630V900H0Z" fill="#e39556"/>
+ ${[[420,650,'#c84a32'],[520,668,'#f0b43c'],[960,660,'#e0703f'],[1420,640,'#c84a32']].map(([x,y,c])=>tree(x,y,1.2,c,'#6b3f27')).join('')}
+ <path d="M0 760C360 700 700 730 1000 770C1280 806 1460 760 1600 750V900H0Z" fill="#c9733f"/>
+ <path d="M0 850C500 810 1000 830 1600 850V900H0Z" fill="#a85a33"/>
+ <g fill="#d9553b" opacity=".85">${[[300,320],[860,260],[1100,380],[640,420],[1480,330]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="12" ry="6" transform="rotate(${i*37} ${x} ${y})"/>`).join('')}</g>`),
+ pastel:()=>svgW('',`<rect width="1600" height="900" fill="#f6e3d4"/>
+ <circle cx="1320" cy="180" r="260" fill="#f3c6b5"/><circle cx="240" cy="760" r="320" fill="#bfe1d3"/><circle cx="1500" cy="820" r="220" fill="#c9d7ef"/>
+ <path d="M0 300C200 220 420 260 560 360C700 460 640 620 460 660C280 700 0 620 0 520Z" fill="#e8c9dc"/>
+ <path d="M900 900C860 760 960 620 1120 600C1280 580 1400 680 1420 800L1440 900Z" fill="#a9cbe6"/>
+ <circle cx="760" cy="300" r="70" fill="#ffd98f"/><circle cx="1040" cy="430" r="26" fill="#9fc8b8"/><circle cx="600" cy="760" r="40" fill="#f2b7a6"/>
+ <path d="M820 140C900 120 980 160 1000 220" stroke="#d99a86" stroke-width="10" fill="none" stroke-linecap="round"/>`)};
+const scnCache={};const scnSvg=k=>scnCache[k]||(scnCache[k]=SCNSVG[k]());
+const scnUrl=k=>`url('data:image/svg+xml,${encodeURIComponent(scnSvg(k)).replace(/'/g,'%27')}') center/cover`;
 const bgEl=$('#bg');let bgTimer=0,bgKey='';
 const BGPHOTO=m=>m==='photos'||m==='immich'||m==='mix';
 const bgPool=s=>pool(s.bg==='photos'?'device':s.bg);
 function renderBg(s){const mode=s.bg||'scene',ph=BGPHOTO(mode)?bgPool(s):[],usePh=ph.length>0,key=mode+'|'+s.bgColor+'|'+(usePh?ph.length+'|'+data.imAt+'|'+s.bgSecs+'|'+s.zoom+'|'+s.bgFit:'');
- document.body.classList.toggle('pbg',mode!=='plain');if(key===bgKey)return;bgKey=key;clearInterval(bgTimer);bgEl.style.background='';
+ document.body.classList.toggle('pbg',mode!=='plain');const th=!usePh&&SCN[mode];document.body.classList.toggle('scn',!!th);document.body.style.setProperty('--tint',th?th.tint:'');if(key===bgKey)return;bgKey=key;clearInterval(bgTimer);bgEl.style.background='';
  if(mode==='plain'){bgEl.innerHTML='';bgEl.style.background=s.bgColor||'';return}
- if(!usePh){bgEl.innerHTML=SCENE;return}
+ if(!usePh){bgEl.innerHTML=SCN[mode]?scnSvg(mode):SCENE;return}
  bgEl.innerHTML='<div class="scrim"></div>';const order=shuffle(ph.map((_,i)=>i));let i=0;
  const show=()=>{const p=ph[order[i++%order.length]];if(!p)return;const img=new Image();img.alt='';if(s.zoom)img.className='kb';img.style.objectFit=s.bgFit||'cover';img.src=p.url;
   img.onload=()=>{bgEl.insertBefore(img,bgEl.lastChild);requestAnimationFrame(()=>requestAnimationFrame(()=>{img.classList.add('on');const old=$$('img',bgEl).filter(x=>x!==img);setTimeout(()=>old.forEach(o=>o.remove()),2300)}))}};
@@ -1073,9 +1166,9 @@ function removeBlock(s,id){const i=s.blocks.findIndex(b=>b.id===id);if(i<0)retur
 function freeSpot(s,w,h){const used=new Set();for(const b of s.blocks)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)used.add(x+','+y);
  for(const [ww,hh] of [[w,h],[3,2],[2,2],[2,1]])for(let y=1;y<=9-hh;y++)for(let x=1;x<=13-ww;x++){let ok=true;for(let yy=y;yy<y+hh&&ok;yy++)for(let xx=x;xx<x+ww;xx++)if(used.has(xx+','+yy)){ok=false;break}if(ok)return {x,y,w:ww,h:hh}}
  return {x:1,y:1,w,h}}
-const BGS=[['photos','Photos on this device'],['immich','Immich photos'],['mix','Both photo sets'],['scene','Night harbour picture'],['plain','Plain colour']];
+const BGS=[['photos','Photos on this device'],['immich','Immich photos'],['mix','Both photo sets'],...Object.entries(SCN).map(([k,v])=>[k,v.name]),['scene','Night harbour picture'],['plain','Plain colour']];
 const SCENEBG='linear-gradient(180deg,#03110f,#11414a 68%,#0d343a 70%,#020c0c)';
-function bgStyle(s){const m=s.bg||'scene';if(BGPHOTO(m)){const p=bgPool(s)[0];return p?`background-image:url('${p.url}')`:`background:${SCENEBG}`}if(m==='plain')return `background:${esc(s.bgColor||'#061a1c')}`;return `background:${SCENEBG}`}
+function bgStyle(s){const m=s.bg||'scene';if(BGPHOTO(m)){const p=bgPool(s)[0];return p?`background-image:url('${p.url}')`:`background:${SCENEBG}`}if(m==='plain')return `background:${esc(s.bgColor||'#061a1c')}`;if(SCN[m])return `background:${scnUrl(m)}`;return `background:${SCENEBG}`}
 function mini(s,big){return `<div class="mini${big?' big':''}" style="${bgStyle(s)}">${s.blocks.filter(b=>TYPES[b.type]).map(b=>{const ga=`grid-area:${b.y}/${b.x}/span ${b.h}/span ${b.w}`;return big?`<button type="button" data-a="pick" data-id="${b.id}" class="${b.id===sel?'on':''}" style="${ga}">${esc(TYPES[b.type].name)}</button>`:`<i style="${ga}">${esc(TYPES[b.type].name)}</i>`}).join('')}</div>`}
 const screenChips=()=>`<div class="chips">${cfg.screens.map(s=>`<button type="button" class="btn ${s.id===curScreen().id?'on':''}" data-a="adm" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
 const SPOTS={bedside:['Bedside table','A big clock, warm and dimmed at night, and the night clock from 10 pm.'],kitchen:['Kitchen bench','A timer, the shopping list, calendar and weather. No night dimming.'],wall:['On the wall','The family calendar over your photos, gently dimmed at night.']};
@@ -1112,14 +1205,14 @@ P.Widgets=()=>{const s=curScreen(),b=s.blocks.find(x=>x.id===sel);
    else if(kind==='select')h+=fld(l,`<select id="o_${k}">${a.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`);
    else if(kind==='area')h+=fld(l,`<textarea id="o_${k}">${esc(v)}</textarea>`);
    else if(kind==='date')h+=fld(l,inp('o_'+k,v,'date'));
-   else if(kind==='list')h+=fld(l,`<select id="o_${k}">${cfg.todos.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`);
+   else if(kind==='list'){const gl=gTaskLists();h+=fld(l,`<select id="o_${k}"><optgroup label="Your lists">${cfg.todos.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>${gOn()?`<optgroup label="Google Tasks">${gl.length?gl.map(t=>`<option value="gt:${esc(t.id)}" ${'gt:'+t.id===v?'selected':''}>${esc(t.name)}</option>`).join(''):`<option value="gt:" ${v==='gt:'?'selected':''}>Google Tasks (first list)</option>`}</optgroup>`:''}</select>`);if(!gOn())h+='<p>To show a list from Google Tasks, connect Google in the Google section first.</p>';else if(!gl.length&&data.g&&!data.g.tasks)h+='<p>Your Google script is older than Google Tasks. Copy the new scripts in the Google section and deploy a new version.</p>'}
    else if(kind==='cals'){const all=[...cfg.cals,...gcals()];h+=all.length?`<p>Calendars shown (none ticked shows all)</p>`+all.map(c=>`<label class="ck"><input type="checkbox" data-cal="${c.id}" ${String(v).split(',').includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join(''):'<p>Add calendars in the Calendars or Google section.</p>'}
    else h+=fld(l,inp('o_'+k,v))}
   h+=chk('bPanel',b.panel,'Dark box behind it')+`<p>Only show between these times (leave empty to always show)</p><div class="g2">${fld('From',inp('wFrom',b.when.from,'time'))}${fld('To',inp('wTo',b.when.to,'time'))}</div>`}
  else h+=`<p class="status">${s.blocks.length?'Nothing picked yet.':'This screen has no widgets yet. Add one below.'}</p>`;
  return h+`<h3 id="addG">Add a widget</h3><p>New widgets go into the first empty space. Move them with the buttons above, or drag them on the screen.</p><div class="cards">${Object.entries(TYPES).map(([k,t])=>`<button type="button" class="card" data-a="addb" data-k="${k}"><b>${t.name}</b><small>${t.d}</small></button>`).join('')}</div>`};
 P.Background=()=>{const s=curScreen(),m=s.bg||'scene',ph=BGPHOTO(m),np=bgPool(s).length;
- const sub=k=>k==='photos'?data.photos.length+' photos':k==='immich'?(data.im.length?data.im.length+' photos loaded':cfg.immich.url?'Not loaded yet':'Not connected yet'):k==='mix'?(data.photos.length+data.im.length)+' photos':k==='scene'?'A drawn harbour at night':'One colour you choose';
+ const sub=k=>k==='photos'?data.photos.length+' photos':k==='immich'?(data.im.length?data.im.length+' photos loaded':cfg.immich.url?'Not loaded yet':'Not connected yet'):k==='mix'?(data.photos.length+data.im.length)+' photos':SCN[k]?'Flat picture, with boxes to match':k==='scene'?'A drawn harbour at night':'One colour you choose';
  return `<h3>Background for ${esc(s.name)}</h3>${screenChips()}<p>Tap one to use it. It shows behind all the widgets on this screen.</p>
  <div class="cards">${BGS.map(([k,l])=>{const x={...s,bg:k},n=BGPHOTO(k)?pool(k==='photos'?'device':k).length:1;return `<button type="button" class="card ${m===k?'on':''}" data-a="bg" data-k="${k}"><div class="sw" style="${bgStyle(x)}">${n?'':'No photos yet'}</div><b>${l}</b><small>${sub(k)}</small></button>`}).join('')}</div>
  <h3>Style</h3><p>How the widgets on ${esc(s.name)} are drawn.</p><div class="cards">${LOOKS.map(([k,l,d])=>`<button type="button" class="card ${(s.look||'')===k?'on':''}" data-a="look" data-k="${k}"><div class="sw lk" style="${k==='mirror'?'background:#000;color:#fff':k==='strip'?bgStyle(s)+';box-shadow:inset 0 -26px 0 rgba(4,14,16,.7);color:#fff':'background:#0b2629;color:#eaf2ee'}">${l}</div><b>${l}</b><small>${d}</small></button>`).join('')}</div>
@@ -1142,7 +1235,7 @@ P.Calendars=()=>`<h3>Calendars</h3><p>Add as many as you like. Paste a calendar'
  <h3>Add a calendar link</h3>${fld('Name',inp('cName','','text','placeholder="Family"'))}${fld('ICS link',inp('cUrl','','url','placeholder="https://…/basic.ics"'))}<div class="btns"><button class="btn pri" data-a="addc">Add link</button></div>
  <h3>Import a calendar file</h3>${fld('.ics file',`<input id="cFile" type="file" accept=".ics,text/calendar">`)}
  <p>Google and Outlook links usually can't be read by a page in a browser, because their servers block it. An imported file works but doesn't update by itself.</p>`;
-const gsCode=()=>String.raw`// Bedside dashboard feed. Reads your calendars and unread inbox mail. It changes nothing.
+const gsCode=()=>String.raw`// Bedside dashboard feed. Reads your calendars, Google Tasks and unread inbox mail. It changes nothing.
 const KEY = '${cfg.google.key}';
 const DAYS = 75;     // days of events to send, from a week before this month starts
 const MAIL = 10;     // unread messages to send
@@ -1151,7 +1244,7 @@ function doGet(e) {
   if (!e || !e.parameter || e.parameter.key !== KEY) return out({error: 'wrong key'});
   const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), -6);
   const to = new Date(from.getTime() + DAYS * 864e5);
-  const res = {v: 2, at: now.getTime(), from: from.toISOString(), to: to.toISOString(), cals: [], mail: null};
+  const res = {v: 3, at: now.getTime(), from: from.toISOString(), to: to.toISOString(), cals: [], mail: null};
   let list = [], page;
   do {  // every calendar in your list, including ones unticked in Google Calendar
     const r = Calendar.CalendarList.list({maxResults: 250, pageToken: page});
@@ -1173,6 +1266,23 @@ function doGet(e) {
     res.cals.push({id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor,
       hidden: !!c.hidden, sel: c.selected !== false, err: err, events: evs});
   }
+  try {  // Google Tasks: every list, open tasks and ones finished in the last 3 days
+    const lists = Tasks.Tasklists.list({maxResults: 100}).items || [];
+    const since = now.getTime() - 3 * 864e5;
+    res.tasks = lists.map(l => {
+      let all = [], tok;
+      do {
+        const r = Tasks.Tasks.list(l.id, {showCompleted: true, showHidden: true, maxResults: 100, pageToken: tok});
+        all = all.concat(r.items || []); tok = r.nextPageToken;
+      } while (tok);
+      all = all.filter(t => t.title && !t.deleted && (t.status !== 'completed' || (t.completed && new Date(t.completed).getTime() > since)));
+      const byPos = (a, b) => String(a.position).localeCompare(String(b.position));
+      const top = all.filter(t => !t.parent).sort(byPos), items = [];
+      const add = (t, sub) => items.push({t: t.title, d: t.status === 'completed', due: t.due ? t.due.slice(0, 10) : '', p: sub ? 1 : 0});
+      for (const t of top) { add(t, false); all.filter(x => x.parent === t.id).sort(byPos).forEach(x => add(x, true)); }
+      return {id: l.id, name: l.title, items: items};
+    });
+  } catch (e3) { res.tasks = null; res.tasksErr = String(e3 && e3.message || e3).slice(0, 200); }
   const inbox = Gmail.Users.Labels.get('me', 'INBOX');
   const msgs = Gmail.Users.Messages.list('me', {labelIds: ['INBOX', 'UNREAD'], maxResults: MAIL}).messages || [];
   res.mail = {unread: inbox.threadsUnread, items: msgs.map(m => {
@@ -1188,14 +1298,14 @@ function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }`;
 const gsManifest=()=>JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Pacific/Auckland',runtimeVersion:'V8',exceptionLogging:'STACKDRIVER',
- oauthScopes:['https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/gmail.readonly'],
- dependencies:{enabledAdvancedServices:[{userSymbol:'Calendar',serviceId:'calendar',version:'v3'},{userSymbol:'Gmail',serviceId:'gmail',version:'v1'}]},
+ oauthScopes:['https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/tasks.readonly'],
+ dependencies:{enabledAdvancedServices:[{userSymbol:'Calendar',serviceId:'calendar',version:'v3'},{userSymbol:'Gmail',serviceId:'gmail',version:'v1'},{userSymbol:'Tasks',serviceId:'tasks',version:'v1'}]},
  webapp:{executeAs:'USER_DEPLOYING',access:'ANYONE_ANONYMOUS'}},null,2);
 P.Google=()=>{if(!cfg.google.key){cfg.google.key=rkey();save()}const G=cfg.google,st=data.gStatus,gl=data.g&&data.g.cals||[];return `<h3>Google Calendar and Gmail</h3>
- <p>This uses a small script that runs in your own Google account, free. It reads your calendars and unread inbox mail and hands them to this dashboard. It can't send, change or delete anything.</p>
+ <p>This uses a small script that runs in your own Google account, free. It reads your calendars, Google Tasks and unread inbox mail and hands them to this dashboard. It can't send, change or delete anything.</p>
  ${G.url||(SRV&&G.srv)?`<p class="status ${st&&!st.ok?'bad':''}">${esc(st?st.msg:'Not read yet.')}</p><div class="btns"><button class="btn pri" data-a="gtest">Check now</button><button class="btn dan" data-a="gdel">Disconnect</button></div>
  ${gl.length?`<h3>Calendars Google sent</h3><p>Each calendar widget shows all of these unless you tick only some in the widget’s settings.</p><ul class="glist">${gl.map(c=>`<li><i style="background:${esc(cvCol(c.color))}"></i>${esc(c.name)} <small>${c.err?'couldn’t be read':(c.events||[]).length+' events'}${c.sel===false?', unticked in Google Calendar':''}</small></li>`).join('')}</ul>`:''}
- ${st&&st.old?`<h3>Update the script</h3><ol class="steps"><li>In Apps Script, replace all of Code.gs with Script 1 below and press Save.</li><li>Choose Deploy, Manage deployments, then the pencil to edit.</li><li>Under Version, pick New version (not the old number), then Deploy. The /exec link stays the same.</li><li>Come back here and press Check now.</li></ol>`:''}`:''}
+ ${st&&st.old?`<h3>Update the script</h3><ol class="steps"><li>In Apps Script, replace all of Code.gs with Script 1 below. Open appsscript.json and replace it with Script 2. Press Save.</li><li>Choose Deploy, Manage deployments, then the pencil to edit.</li><li>Under Version, pick New version (not the old number), then Deploy. The /exec link stays the same.</li><li>Google asks you to allow access again, because the script now also reads Google Tasks. Choose Advanced, Go to the project, then Allow.</li><li>Come back here and press Check now.</li></ol>`:''}`:''}
  <h3>Set it up once</h3><ol class="steps">
  <li>On a computer, open script.google.com while signed in to your Gmail, and choose New project.</li>
  <li>Select all the code there and replace it with Script 1 below.</li>
@@ -1266,7 +1376,7 @@ P.Immich=()=>{const I=cfg.immich,k=IMK.get(),st=data.imStatus,al=data.imAlbums,o
  <p><b>Option B: nginx you already run.</b></p><pre class="code">${esc(NGX)}</pre>
  <p><b>Option C: Caddy you already run.</b></p><pre class="code">${esc(CADDY)}</pre>
  <p>These lines let pages in a browser ask Immich for data, but Immich still answers only to a valid API key, so nothing can be read without one. I couldn't test them against a real server, so check them against your own setup.</p>`}`};
-P.Lists=()=>`<h3>Lists</h3><p>Add a To-do list widget to show a list on a screen. Tick items on the screen or here.</p>${cfg.todos.map((l,li)=>`<h3>${esc(l.name)}</h3>${l.items.map((it,i)=>`<div class="item"><label class="ck" style="flex:1"><input type="checkbox" data-td="${li}:${i}" ${it.d?'checked':''}> ${esc(it.t)}</label><button class="btn dan" data-a="deli" data-i="${li}:${i}">Remove</button></div>`).join('')}
+P.Lists=()=>`<h3>Lists</h3><p>Add a To-do list widget to show a list on a screen. Tick items on the screen or here.</p><p>To show a list you keep in Google Tasks instead, pick it in the To-do list widget’s settings. Those lists change in the Google Tasks app on your phone and update here every few minutes.</p>${cfg.todos.map((l,li)=>`<h3>${esc(l.name)}</h3>${l.items.map((it,i)=>`<div class="item"><label class="ck" style="flex:1"><input type="checkbox" data-td="${li}:${i}" ${it.d?'checked':''}> ${esc(it.t)}</label><button class="btn dan" data-a="deli" data-i="${li}:${i}">Remove</button></div>`).join('')}
  <div class="row" style="margin:8px 0">${inp('ti'+li,'','text','placeholder="New item" data-ti="'+li+'" style="min-height:50px;font-size:17px;padding:8px 14px;border-radius:14px;border:1px solid #24494c;background:#061a1c;flex:1"')}<button class="btn pri" data-a="addi" data-i="${li}">Add</button></div><div class="btns"><button class="btn" data-a="clr" data-i="${li}">Clear done</button><button class="btn dan" data-a="dell" data-i="${li}">Delete list</button></div>`).join('')}
  <h3>New list</h3><div class="row">${inp('nl','','text','placeholder="Shopping" style="min-height:50px;font-size:17px;padding:8px 14px;border-radius:14px;border:1px solid #24494c;background:#061a1c;flex:1"')}<button class="btn pri" data-a="addl">Add list</button></div>`;
 P.Night=()=>`<h3>Night dimming</h3><p>Good for a bedroom or a hallway. Turn it off for a kitchen.</p>${chk('nOn',cfg.night.on,'Dim the screen at night')}${cfg.night.on?`<div class="g2">${fld('From',inp('nFrom',cfg.night.from,'time'))}${fld('To',inp('nTo',cfg.night.to,'time'))}</div>
@@ -1371,7 +1481,7 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='imforget'){await IMK.set('');data.imAlbums=null;data.imStatus=null;await loadImmich();toast(SRV?'The Immich key is removed from your server.':'The Immich key is removed from this device.')}
  else if(a==='gsave'){const u=$('#gUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)){alertP('Paste the Web app URL from Apps Script. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}cfg.google.url=u;delete cfg.google.srv;if(!cfg.google.key)cfg.google.key=rkey();save();data.gStatus={ok:true,msg:'Connecting…'};renderPanel();if(SRV){clearTimeout(srvT);await srvPush()}await loadGoogle();renderPanel();return}
  else if(a==='gtest'){data.gStatus={ok:true,msg:'Checking…'};renderPanel();await loadGoogle();return}
- else if(a==='gdel'){cfg.google.url='';delete cfg.google.srv;data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','calview','mail'])}
+ else if(a==='gdel'){cfg.google.url='';delete cfg.google.srv;data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','calview','mail','todo'])}
  else if(a==='gkey'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again for a new key';return}cfg.google.key=rkey()}
  else if(a==='gcopy'){const ta=$('#gs'+i);try{await navigator.clipboard.writeText(ta.value);$('#gcStat').textContent='Script '+i+' copied.'}catch(err){ta.focus();ta.select();$('#gcStat').textContent='Copying isn’t allowed here. The script is selected, so press Ctrl+C.'}return}
  else if(a==='refresh'){loadWx();loadTide();loadCals();loadPhotos();loadImmich(true);renderStage(true)}

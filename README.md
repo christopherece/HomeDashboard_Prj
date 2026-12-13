@@ -6,9 +6,10 @@ A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitch
 - A greeting widget with your own rotating messages
 - An old-style flip clock whose number cards flip over, in charcoal or cream, with or without seconds
 - Clock, date, weather and forecast (Open-Meteo), tides, sun and moon, world clocks, countdowns, notes
-- Calendars from iCal links, and Google Calendar and Gmail through your own Google Apps Script
+- Calendars from iCal links, and Google Calendar, Google Tasks and Gmail through your own Google Apps Script (read-only)
 - A calendar with Day, Work week, Week and Month views you switch on the screen, like Teams or Outlook
-- To-do and shopping lists you tick on the screen, and a kitchen timer
+- To-do and shopping lists you tick on the screen, or a list from Google Tasks that you change on your phone, and a kitchen timer
+- Bright flat scenery backgrounds drawn in code (harbour by day, hills, beach, mountain lake, dunes, autumn, soft shapes), each with matching box colours
 - Photo frame background from uploaded photos or your Immich server
 - Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players and app buttons
 - Screen loops, schedules, night dimming and custom CSS

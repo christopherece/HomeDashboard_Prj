@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head data-own>
+<meta charset="utf-8" data-own>
+<meta name="viewport" content="width=device-width,initial-scale=1" data-own>
+<title data-own>Home dashboard</title>
+<meta name="claude:search" content="A full-screen home dashboard for an old tablet or laptop on a bedside table, a kitchen bench or a wall: a big clock, weather now and ahead, modelled tides, calendars, unread inbox mail, to-do and shopping lists, a kitchen timer, family photos from the device or a self-hosted Immich server as the background, YouTube and Spotify players, app buttons, moon and sun times. Optional night dimming. Screens, widgets and backgrounds are changed in a touch-friendly admin page and kept in the browser. A self-hosted, open alternative to smart display and family calendar boards." data-own>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-own>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;500;600&family=Inter:wght@400;500;600&display=swap" data-own>
+<style data-own>
+:root{color-scheme:dark;--bg:#061a1c;--ink:#eaf2ee;--soft:#93b2ac;--faint:#4f6f6b;--card:#0b2629;--line:#173a3d;--acc:#ff8766;--sea:#5fc4b4;--hi:#f4d58d;--rad:20px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+body.warm{--ink:#ffc2a6;--soft:#c08a74;--faint:#7a5446;--sea:#d9917a;--acc:#ff9a7a;--hi:#ffc2a6}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#stage{position:fixed;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);padding:clamp(12px,2vw,28px)}
+.blk{position:relative;overflow:hidden;border-radius:var(--rad);padding:clamp(10px,1.6cqmin,22px);container-type:size;display:flex;flex-direction:column}
+.blk.panel{background:var(--card)}
+.blk[hidden]{display:none}
+.lbl{font-size:clamp(13px,7cqh,18px);color:var(--soft);font-weight:500;margin:0 0 .35em;display:flex;justify-content:space-between;gap:8px}
+.lbl small{font-size:inherit;color:var(--faint);font-weight:400}
+.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+.muted{color:var(--soft)}.faint{color:var(--faint)}
+.fill{flex:1;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;gap:.6em;align-items:center}
+.note-s{font-size:13px;color:var(--faint);margin-top:auto;padding-top:4px}
+
+/* clock */
+.clock{justify-content:center}
+.clock .t{font-weight:200;font-size:min(78cqh,24cqw);display:flex;align-items:baseline;justify-content:center;white-space:nowrap}
+.clock .t span{font-size:.28em;font-weight:300;color:var(--soft);margin-left:.15em;letter-spacing:0}
+.clock .s{font-size:.38em;color:var(--sea);font-weight:300;margin-left:.08em}
+.clock .d{text-align:center;font-size:min(12cqh,5cqw);color:var(--soft)}
+.date{justify-content:center;text-align:center}
+.date .big{font-size:min(70cqh,7cqw);font-weight:300;color:var(--soft);white-space:nowrap}
+.date .big b{color:var(--ink);font-weight:500}
+
+/* weather */
+.wx .main{display:flex;align-items:center;gap:6cqw;flex:1}
+.wx svg.ic{width:min(48cqh,38cqw);height:auto;flex:none}
+.wx .temp{font-size:min(42cqh,26cqw);font-weight:300}
+.wx .desc{font-size:clamp(14px,9cqh,26px)}
+.wx .sub{font-size:clamp(13px,7cqh,18px);color:var(--soft);display:flex;flex-wrap:wrap;gap:.2em 1em}
+.fc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1cqw;flex:1;align-items:stretch}
+.fc>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border-radius:14px;padding:4px 2px}
+.fc>div.today{background:var(--line)}
+.fc .dn{font-size:clamp(13px,9cqh,22px);color:var(--soft)}
+.fc svg{width:min(34cqh,90%);height:auto}
+.fc .mx{font-size:clamp(14px,13cqh,40px);font-weight:500}.fc .mn{font-size:clamp(13px,9cqh,26px);color:var(--soft)}
+.fc .rp{font-size:clamp(12px,7cqh,18px);color:var(--sea)}
+.hr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;flex:1;align-items:end}
+.hr>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:clamp(12px,6cqh,16px)}
+.hr i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:var(--sea);opacity:.85}
+.hr .rn{color:var(--sea)}.hr .tt{font-weight:600}.hr .hh{color:var(--soft)}
+
+/* tides */
+.tide .curve{flex:1;position:relative;min-height:40px}
+.tide svg{position:absolute;inset:0;width:100%;height:100%}
+.tide .ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.tide .ev div{font-size:clamp(13px,7cqh,20px)}
+.tide .ev b{display:block;font-size:1.25em;font-weight:500}
+.tide .ev em{font-style:normal;color:var(--soft);font-size:.85em}
+.tide .ev .hi b{color:var(--sea)}
+
+/* calendar */
+.cal{overflow:hidden}
+.cal .day{font-size:clamp(13px,5.5cqh,17px);color:var(--soft);margin:.5em 0 .2em;font-weight:600}
+.cal .day:first-child{margin-top:0}
+.cal .e{display:flex;gap:.6em;align-items:baseline;font-size:clamp(14px,6.5cqh,22px);padding:.12em 0}
+.cal .e i{width:.55em;height:.55em;border-radius:50%;flex:none;transform:translateY(-.05em)}
+.cal .e .tm{color:var(--soft);font-variant-numeric:tabular-nums;flex:none;min-width:4.6em}
+.cal .e .ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* todo */
+.todo ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.todo li{display:flex;align-items:center;gap:.7em;min-height:44px;font-size:clamp(15px,7cqh,24px);border-bottom:1px solid var(--line);cursor:pointer}
+.todo li .bx{width:1.2em;height:1.2em;border-radius:6px;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.todo li.dn{color:var(--faint);text-decoration:line-through}
+.todo li.dn .bx{background:var(--sea);border-color:var(--sea)}
+.todo li.dn .bx::after{content:"";width:.35em;height:.6em;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+/* photos */
+.photos{padding:0}
+.photos img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+.photos .empty{margin:auto;text-align:center;color:var(--soft);padding:20px;font-size:clamp(14px,5cqh,22px)}
+.photos .empty svg{width:min(40cqh,40cqw);display:block;margin:0 auto 10px}
+
+.note{font-size:clamp(15px,10cqh,40px);white-space:pre-wrap;justify-content:center}
+#bg{position:fixed;inset:0;overflow:hidden;z-index:-1;background:var(--bg)}
+#bg svg{width:100%;height:100%;display:block}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
+#bg img.on{opacity:1}
+#bg img.kb{animation:kb 40s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+#bg .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6))}
+body.pbg .blk.panel{background:rgba(3,15,17,.55);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+body.pbg .blk{text-shadow:0 1px 14px rgba(0,0,0,.6)}
+body.pbg .t-clock .t{font-weight:300}
+.media{padding:0}
+.media iframe{border:0;width:100%;flex:1;border-radius:inherit;background:#000}
+.media .empty{margin:auto;text-align:center;color:var(--soft);padding:16px;font-size:clamp(14px,6cqh,22px)}
+.launch .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;flex:1;align-content:center}
+.launch a{display:flex;align-items:center;justify-content:center;min-height:max(56px,22cqh);border-radius:16px;background:rgba(234,242,238,.1);color:var(--ink);text-decoration:none;font-weight:600;font-size:clamp(16px,8cqh,26px);text-align:center;padding:8px}
+.launch a:active{background:var(--acc);color:#1a0d08}
+#stage.edit iframe,#stage.edit a{pointer-events:none}
+.mail .n{font-size:min(30cqh,18cqw);font-weight:300;color:var(--hi)}
+.mail .m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8em;padding:.25em 0;border-bottom:1px solid var(--line);font-size:clamp(14px,6cqh,20px)}
+.mail .m b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .m span{color:var(--soft);font-variant-numeric:tabular-nums}
+.mail .m em{grid-column:1/-1;font-style:normal;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;border-radius:12px;border:1px solid #24494c;background:#061a1c;color:#cfe0db}
+ol.steps{padding-left:1.3em;margin:6px 0;color:#cfe0db;font-size:15px}ol.steps li{margin:4px 0}
+.cd{justify-content:center;text-align:center}.cd .big{font-size:min(50cqh,22cqw);font-weight:300;color:var(--hi)}
+.wc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;flex:1;align-content:center}
+.wc b{display:block;font-size:clamp(20px,22cqh,56px);font-weight:300}.wc span{color:var(--soft);font-size:clamp(13px,8cqh,18px)}
+.sun .fill,.moon .fill{flex-direction:row;align-items:center;gap:5cqw}
+.sun svg,.moon svg{width:min(70cqh,34cqw);height:auto;flex:none}
+.sun b,.moon b{display:block;font-size:clamp(16px,16cqh,40px);font-weight:400}
+.sun span,.moon span{color:var(--soft);font-size:clamp(13px,8cqh,18px)}
+
+/* dimming */
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
+
+/* toolbar */
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;transition:opacity .4s;z-index:5}
+#bar.off{opacity:0;pointer-events:none}
+#bar button,.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#0e3034;color:#eaf2ee;font-weight:500}
+#bar button.on{background:var(--acc);color:#1a0d08;border-color:var(--acc)}
+#sname{position:fixed;left:14px;bottom:14px;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:#0e3034;color:#cfe0db;font-size:14px;transition:opacity .4s;z-index:5}
+#sname.off{opacity:0}
+
+/* edit mode */
+#stage.edit{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(100%/12) calc(100%/8);background-origin:content-box;background-clip:content-box}
+#stage.edit .blk{outline:2px dashed var(--soft);outline-offset:-2px;cursor:grab;touch-action:none}
+#stage.edit .blk.sel{outline:3px solid var(--acc)}
+#stage.edit .blk::before{content:attr(data-name);position:absolute;left:8px;top:8px;z-index:3;background:var(--acc);color:#1a0d08;font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px}
+.rz{display:none;position:absolute;right:0;bottom:0;width:44px;height:44px;z-index:3;cursor:nwse-resize;touch-action:none}
+.rz::after{content:"";position:absolute;right:8px;bottom:8px;width:18px;height:18px;border-right:4px solid var(--acc);border-bottom:4px solid var(--acc);border-radius:0 0 6px 0}
+#stage.edit .rz{display:block}
+
+/* admin page */
+#panel{position:fixed;inset:0;background:#082023;color:#eaf2ee;z-index:10;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .28s;-webkit-user-select:text;user-select:text}
+#panel.open{transform:none}
+#panel header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);flex:none}
+#panel h2{font:600 24px/1.1 "Inter Tight",Inter,sans-serif;margin:0}
+.psub{flex:1;color:#a9c2bd;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm{display:flex;flex:1;min-height:0}
+#tabs{display:flex;flex-direction:column;gap:4px;width:230px;padding:12px;overflow:auto;border-right:1px solid var(--line);flex:none}
+#tabs button{flex:none;min-height:52px;padding:0 16px;border-radius:14px;border:0;background:transparent;color:#b9cec9;font-size:17px;text-align:left}
+#tabs button.on{background:#eaf2ee;color:#061a1c;font-weight:600}
+#pbody{overflow:auto;padding:14px 28px 80px;flex:1}
+#pbody>*{max-width:900px}
+#pbody h3{font:600 19px/1.2 Inter,sans-serif;margin:26px 0 10px}
+#pbody h3:first-child{margin-top:8px}
+#pbody p{margin:6px 0;color:#a9c2bd;font-size:16px}
+.f{display:grid;gap:4px;margin:12px 0}
+.f>span{font-size:15px;color:#a9c2bd}
+.f input:not([type=checkbox]):not([type=color]),.f select,.f textarea{width:100%;min-height:50px;font-size:17px;padding:8px 14px;border-radius:14px;border:1px solid #24494c;background:#061a1c;color:#eaf2ee}
+.f textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.ck{display:flex;align-items:center;gap:12px;min-height:50px;font-size:17px}
+.ck input{width:26px;height:26px;accent-color:var(--acc);flex:none}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item .nm{flex:1;font-weight:500;min-width:120px;font-size:17px}
+.btn{min-height:50px;padding:0 18px;font-size:16px;border-radius:999px}
+.btn.pri{background:var(--acc);color:#1a0d08;border-color:var(--acc);font-weight:600}
+.btn.dan{color:#ffb19f;border-color:#5a2f28}
+.btn.on{background:#eaf2ee;color:#061a1c;border-color:#eaf2ee;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;border:1px solid #24494c;font-size:15px;cursor:pointer}
+.days input{position:absolute;opacity:0;pointer-events:none}
+.days label:has(input:checked){background:#eaf2ee;color:#061a1c}
+.status{font-size:15px;color:#a9c2bd}.status.bad{color:#ffb19f}.status.good{color:#9be3c9}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thumbs div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#061a1c}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;right:4px;top:4px;width:40px;height:40px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chips .btn{min-height:46px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:10px 0}
+.card{border:2px solid var(--line);border-radius:20px;padding:10px;background:#0b2a2d;display:flex;flex-direction:column;gap:8px;text-align:left;color:#eaf2ee}
+button.card{cursor:pointer;font:inherit}
+.card.on{border-color:var(--acc)}
+.card b{font-size:17px}.card small{color:#a9c2bd;font-size:14px;line-height:1.35}
+.card .btns{margin:0;gap:6px}.card .btn{min-height:44px;padding:0 14px;font-size:15px}
+.mini{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:#061a1c center/cover no-repeat}
+.mini i,.mini button{background:rgba(6,26,28,.72);border:1px solid rgba(234,242,238,.35);border-radius:6px;font-style:normal;font-size:12px;color:#eaf2ee;overflow:hidden;padding:2px 5px;white-space:nowrap;text-overflow:ellipsis;text-align:left;display:block}
+.mini.big{max-width:720px;gap:5px;padding:8px}
+.mini.big button{font-size:clamp(12px,1.6vw,16px);font-weight:600;cursor:pointer;padding:6px 8px;white-space:normal;line-height:1.15;display:flex;align-items:flex-start}
+.mini button.on{background:var(--acc);color:#1a0d08;border-color:var(--acc)}
+.sw{aspect-ratio:16/10;border-radius:12px;background:#061a1c center/cover no-repeat;display:grid;place-items:center;color:#a9c2bd;font-size:14px;text-align:center;padding:6px}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:620px}
+.nudge .btn{padding:0 8px}
+.big-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.big-actions .btn{min-height:64px;border-radius:18px;font-size:17px}
+pre.code{white-space:pre;overflow:auto;margin:6px 0}
+@media (max-width:820px){.adm{flex-direction:column}#tabs{flex-direction:row;width:auto;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}#tabs button{min-height:46px;border-radius:999px;font-size:15px}#pbody{padding:10px 16px 60px}.psub{display:none}}
+/* toast and welcome */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);z-index:20;display:flex;align-items:center;gap:14px;background:#eaf2ee;color:#061a1c;border-radius:999px;padding:8px 8px 8px 22px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .25s;max-width:calc(100% - 24px)}
+#toast.on{transform:translate(-50%,0)}
+#toast button{min-height:46px;border-radius:999px;border:0;background:#061a1c;color:#eaf2ee;padding:0 18px;font-weight:600}
+#welcome{position:fixed;inset:0;z-index:15;background:rgba(3,14,16,.92);display:grid;place-items:center;padding:20px;overflow:auto}
+#welcome[hidden]{display:none}
+#welcome .wbox{max-width:900px;width:100%;color:#eaf2ee}
+#welcome h2{font:600 clamp(26px,4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+#welcome p{color:#a9c2bd;font-size:17px;margin:0 0 18px}
+#welcome .cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#welcome .card{padding:20px;min-height:170px}
+#welcome .card b{font-size:22px}
+#welcome .card small{font-size:16px}
+/* edit mode buttons on widgets */
+.wbx{position:absolute;top:8px;right:8px;z-index:4;display:flex;gap:6px}
+.wbx button{min-height:46px;min-width:46px;border-radius:999px;border:0;background:rgba(0,0,0,.75);color:#fff;font-weight:600;font-size:15px;padding:0 14px}
+.wbx button.x{background:#b3412b;font-size:20px;padding:0}
+#bar .ed{display:none}#bar.editing .ed{display:inline-block}#bar.editing .ne{display:none}
+/* kitchen timer */
+.timer{justify-content:space-between}
+.timer .big{font-size:min(36cqh,24cqw);font-weight:300;text-align:center;flex:1;display:grid;place-items:center}
+.timer .tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.timer .tb button{min-height:max(46px,14cqh);border-radius:14px;border:0;background:rgba(234,242,238,.12);color:var(--ink);font-weight:600;font-size:clamp(14px,6cqh,20px)}
+.timer .tb button.go{background:var(--sea);color:#04201c}
+.t-spotify .sp{display:flex;gap:clamp(10px,3cqw,22px);height:100%;min-height:0;position:relative}
+.t-spotify .sp-art{height:100%;max-height:100%;aspect-ratio:1;border-radius:14px;object-fit:cover;flex:none;max-width:45%;background:rgba(234,242,238,.08)}
+.t-spotify .sp-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(4px,2cqh,10px)}
+.t-spotify .sp-dev{border:0;background:rgba(234,242,238,.12);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-spotify .sp-t{font-size:clamp(16px,11cqh,40px);font-weight:600;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t-spotify .sp-a{font-size:clamp(13px,6.5cqh,22px);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-spotify .sp-p{height:6px;border-radius:3px;background:rgba(234,242,238,.15);overflow:hidden;margin-top:auto}.t-spotify .sp-p i{display:block;height:100%;background:var(--sea);border-radius:3px}
+.t-spotify .sp-tm{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.t-spotify .sp-b{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.t-spotify .sp-b button,.t-spotify .sp-v button,.t-spotify .sp-go{min-height:max(48px,15cqh);border-radius:14px;border:0;background:rgba(234,242,238,.12);color:var(--ink);display:grid;place-items:center;font:inherit;font-weight:600;font-size:clamp(14px,6cqh,20px)}
+.t-spotify .sp-b button.go,.t-spotify .sp-go{background:var(--sea);color:#04201c}
+.t-spotify .sp-b svg{width:clamp(20px,9cqh,34px);height:clamp(20px,9cqh,34px);fill:currentColor}
+.t-spotify .sp-v{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;align-items:center;text-align:center;font-size:14px;color:var(--soft)}
+.t-spotify .sp-v button{min-height:max(40px,11cqh)}
+.t-spotify .sp-err{font-size:13px;color:#ffb19f}
+.t-spotify .sp-e{margin:auto;text-align:center;color:var(--soft);padding:12px;font-size:clamp(14px,6cqh,22px);display:flex;flex-direction:column;gap:10px;align-items:center}
+.t-spotify .sp-e .sp-go{padding:0 20px}
+.t-spotify .sp-list{position:absolute;inset:0;background:rgba(4,22,24,.96);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;z-index:2}
+.t-spotify .sp-list button{min-height:48px;border-radius:12px;border:0;background:rgba(234,242,238,.1);color:var(--ink);font:inherit;text-align:left;padding:0 14px}
+.t-spotify .sp-list button.on{background:var(--sea);color:#04201c}
+.blk.ring{animation:ring 1s steps(2) infinite}
+@keyframes ring{50%{background:var(--acc)}}
+.sample{font-size:13px;color:#8aa6a0}
+
+@media (max-width:700px),(max-height:420px){
+ body{overflow:auto}
+ #stage{position:static;display:flex;flex-direction:column;min-height:100%;padding-bottom:80px}
+ .blk{height:clamp(180px,48vw,260px);flex:none}
+ .blk.t-clock{height:clamp(150px,40vw,220px)}
+ .blk.t-date{height:90px}
+ .blk.t-calendar,.blk.t-todo{height:320px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" data-own></div>
+<div id="stage" data-own></div>
+<div id="dim" data-own></div>
+<div id="sname" data-own></div>
+<div id="bar" data-own>
+ <button id="bAdd" class="ed" type="button">Add widget</button>
+ <button id="bBg" class="ed" type="button">Background</button>
+ <button id="bEdit" type="button">Edit layout</button>
+ <button id="bNext" class="ne" type="button">Next screen</button>
+ <button id="bFull" class="ne" type="button">Full screen</button>
+ <button id="bSet" type="button">Admin</button>
+</div>
+<aside id="panel" aria-label="Admin" data-own>
+ <header><h2>Admin</h2><span id="pSub" class="psub"></span><button class="btn pri" id="pClose" type="button">Back to dashboard</button></header>
+ <div class="adm"><nav id="tabs" aria-label="Admin sections"></nav><div id="pbody"></div></div>
+</aside>
+<div id="welcome" data-own hidden></div>
+<div id="toast" role="status" data-own></div>
+<script data-own>
+{
+const SRC=(()=>{try{const c=document.documentElement.cloneNode(true);for(const p of [c.querySelector('head'),c.querySelector('body')])if(p)for(const k of [...p.children])if(!k.hasAttribute('data-own'))k.remove();for(const a of [...c.attributes])if(a.name!=='lang')c.removeAttribute(a.name);return '<!DOCTYPE html>\n'+c.outerHTML}catch(e){return ''}})();
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Home server mode: the Docker server puts window.HD in the page. The plain file runs without it. */
+const SRV=window.HD&&window.HD.app==='home-dashboard'&&location.protocol!=='file:'?window.HD:null;
+if(SRV&&!SRV.has)SRV.has={};
+async function srv(path,o={}){const h={'x-hd':'1',...(o.headers||{})};let body=o.body;if(o.json!==undefined){h['Content-Type']='application/json';body=JSON.stringify(o.json)}
+ const r=await fetch(path,{method:o.method||'GET',headers:h,body,cache:'no-store',credentials:'same-origin'});
+ if(r.status===401&&SRV&&SRV.auth){SRV.auth=false;toast('Enter the Admin PIN again to make changes.')}
+ return r}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const pad=n=>String(n).padStart(2,'0');
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYSL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- block types ---------- */
+const TYPES={
+ clock:{name:'Clock',d:'The time, big and easy to read.',opts:{secs:false,date:false}},
+ date:{name:'Date',d:'Today’s day and date.',opts:{}},
+ weather:{name:'Weather now',d:'Temperature, sky, wind and UV.',opts:{}},
+ forecast:{name:'Forecast',d:'The next few days.',opts:{days:5}},
+ hourly:{name:'Next hours',d:'Temperature and rain by the hour.',opts:{hours:12}},
+ calendar:{name:'Calendar',d:'What’s coming up from your calendars.',opts:{days:3,max:8,cals:''}},
+ todo:{name:'To-do list',d:'Tick things off on the screen.',opts:{list:''}},
+ timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
+ spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
+ photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'This device'}},
+ mail:{name:'Inbox',d:'Unread Gmail.',opts:{max:6,subj:true}},
+ media:{name:'Video and music',d:'A YouTube or Spotify player.',opts:{kind:'YouTube',url:'',loop:true,mute:true}},
+ launch:{name:'App buttons',d:'Big buttons that open apps and sites.',opts:{links:'YouTube, https://www.youtube.com; Spotify, https://open.spotify.com; Stremio, https://web.stremio.com'}},
+ note:{name:'Note',d:'Your own words.',opts:{text:'Have a good day'}},
+ countdown:{name:'Countdown',d:'Days until something.',opts:{label:'Holidays start',date:''}},
+ world:{name:'World clocks',d:'The time in other places.',opts:{zones:'London, Europe/London; Manila, Asia/Manila; Sydney, Australia/Sydney'}},
+ tides:{name:'Tides',d:'Modelled high and low tides.',opts:{}},
+ sun:{name:'Sunrise and sunset',d:'Today’s sun times.',opts:{}},
+ moon:{name:'Moon phase',d:'Tonight’s moon.',opts:{}}
+};
+const FIELDS={
+ clock:[['secs','Show seconds','check'],['date','Show the date under the time','check']],
+ forecast:[['days','Days to show','num',3,7]],
+ hourly:[['hours','Hours to show','num',6,24]],
+ calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
+ todo:[['list','List','list']],
+ photos:[['source','Photos from','select',['This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
+ timer:[['label','Name','text']],
+ spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
+ note:[['text','Text','area']],
+ countdown:[['label','Label','text'],['date','Date','date']],
+ media:[['kind','Type','select',['YouTube','Spotify','Web page']],['url','Link (a YouTube video or playlist, or a Spotify track, album or playlist)','text'],['loop','Loop the video','check'],['mute','Start muted (browsers only autoplay muted video)','check']],
+ launch:[['links','Buttons, as Name, link; separated by ;','text']],
+ mail:[['max','Most messages shown','num',1,20],['subj','Show subjects','check']],
+ world:[['zones','Places, as Name, Area/City; separated by ;','text']]
+};
+const B=(type,x,y,w,h,o={},panel=true)=>({id:uid(),type,x,y,w,h,panel,opts:{...TYPES[type].opts,...o},when:{from:'',to:''}});
+const TPL={
+ home:{name:'Home',d:'Clock, calendar and weather.',make:()=>[B('calendar',1,1,4,3,{days:2,max:4}),B('weather',9,1,4,2),B('clock',1,5,7,3,{},false),B('date',1,8,7,1,{},false),B('forecast',8,6,5,3)]},
+ kitchen:{name:'Kitchen',d:'Timer, shopping list, calendar and weather.',make:()=>[B('clock',1,1,4,3,{date:true},false),B('weather',5,1,4,3),B('timer',9,1,4,4),B('todo',1,4,4,5),B('calendar',5,4,4,5,{days:3,max:8}),B('forecast',9,5,4,4,{days:4})]},
+ family:{name:'Family wall',d:'A week of calendar, lists and the time.',make:()=>[B('calendar',1,1,7,8,{days:7,max:24}),B('clock',8,1,5,2,{},false),B('weather',8,3,5,2),B('todo',8,5,5,4)]},
+ photo:{name:'Photo frame',d:'Your photos, with a small clock.',make:()=>[B('clock',1,6,4,3),B('weather',10,7,3,2)]},
+ night:{name:'Night clock',d:'Just the time, for dark rooms.',make:()=>[B('clock',1,2,12,5,{},false),B('date',1,7,12,1,{},false)]},
+ music:{name:'Music',d:'Now playing with big controls, plus the time.',make:()=>[B('spotify',1,1,8,8),B('clock',9,1,4,3,{},false),B('weather',9,4,4,2),B('launch',9,6,4,3)]},
+ media:{name:'Watch and listen',d:'A player and app buttons.',make:()=>[B('media',1,1,8,8,{},true),B('launch',9,1,4,4),B('clock',9,5,4,2,{},false),B('weather',9,7,4,2)]},
+ morning:{name:'Morning',d:'Weather, today’s events and mail.',make:()=>[B('clock',1,1,6,3,{},false),B('weather',7,1,6,3),B('calendar',1,4,6,5,{days:2,max:10}),B('mail',7,4,6,5)]},
+ harbour:{name:'Harbour',d:'Tides, sun and moon.',make:()=>[B('tides',1,1,8,5),B('hourly',1,6,8,3),B('weather',9,1,4,4),B('sun',9,5,4,2),B('moon',9,7,4,2)]},
+ world:{name:'World time',d:'Clocks for other places.',make:()=>[B('clock',1,1,12,4,{secs:true},false),B('world',1,5,12,4)]},
+ blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
+};
+const ALLDAYS=[0,1,2,3,4,5,6];
+function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,bg:k==='night'?'plain':k==='home'||k==='photo'?'photos':'scene',bgColor:'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
+function linkLists(sc){for(const b of sc.blocks)if(b.type==='todo'&&!cfg_lists().some(l=>l.id===b.opts.list)){const L=cfg_lists(),want=sc.tpl==='kitchen'?L.find(l=>/shop/i.test(l.name)):null;b.opts.list=(want||L[0]||{}).id||''}return sc}
+let cfg_lists=()=>[];
+function defaults(){
+ const todo={id:uid(),name:'Today',items:[{t:'Charge phone',d:false},{t:'Book the WOF',d:false},{t:'Bins out Tuesday night',d:true}]};
+ const shop={id:uid(),name:'Shopping',items:[{t:'Milk',d:false},{t:'Bread',d:false},{t:'Bananas',d:false}]};
+ const was=cfg_lists;cfg_lists=()=>[todo,shop];
+ const sc=['home','kitchen','family','night','media','harbour'].map(k=>linkLists(newScreen(k)));
+ cfg_lists=was;
+ const nc=sc[3];nc.sched={on:true,from:'22:00',to:'06:30',days:[...ALLDAYS]};nc.loop=false;
+ return {v:1,place:{name:'Auckland',lat:-36.8485,lon:174.7633},tide:{name:'Rangitoto Channel',lat:-36.80,lon:174.85},units:'c',h24:false,
+  refresh:{wx:15,tide:60,cal:5},screens:sc,current:sc[0].id,loop:{on:false,secs:60},spot:'',
+  night:{on:true,from:'22:00',to:'06:30',level:.55,warm:true},cals:[],todos:[todo,shop],css:'',awake:true,
+  immich:{url:'',from:'random',album:'',albumName:'',count:40,refresh:60},sp:{speaker:true,name:'Home dashboard'}};
+}
+let cfg=SRV?(SRV.cfg||null):LS.get('bd.cfg.v1',null);const FRESH=!cfg||!cfg.screens||!cfg.screens.length;
+if(FRESH)cfg=defaults();
+cfg_lists=()=>cfg.todos;
+const rkey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+function migrate(c){if(!c.immich)c.immich={url:'',from:'random',album:'',albumName:'',count:40,refresh:60};
+ if(!c.sp)c.sp={speaker:true,name:'Home dashboard'};
+ for(const sc of c.screens){if(!sc.bgColor)sc.bgColor='#061a1c';if(!sc.bgFit)sc.bgFit='cover'}
+ if(!c.google)c.google={url:'',key:rkey()};if(!c.todos)c.todos=[];if(!c.cals)c.cals=[];return c}
+cfg=migrate(cfg);
+const save=()=>{LS.set('bd.cfg.v1',cfg);if(SRV)srvSave()};
+
+/* ---------- time helpers ---------- */
+const fmtT=(d,short)=>{const h=d.getHours(),m=pad(d.getMinutes());if(cfg.h24)return pad(h)+':'+m;const hh=h%12||12;return short?hh+':'+m:hh+':'+m+(h<12?' am':' pm')};
+const mins=s=>{const [h,m]=String(s||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0)};
+const nowMins=d=>d.getHours()*60+d.getMinutes();
+function inWindow(from,to,d=new Date(),days){const a=mins(from),b=mins(to);if(a==null||b==null)return true;const n=nowMins(d);let ok,day=d.getDay();if(a<=b)ok=n>=a&&n<b;else{ok=n>=a||n<b;if(n<b)day=(day+6)%7}return ok&&(!days||days.includes(day))}
+const parseLocal=s=>{const m=String(s).match(/(\d+)-(\d+)-(\d+)(?:T(\d+):(\d+))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):new Date(NaN)};
+const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const startDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const dayName=(d,now=new Date())=>{const t=startDay(now),x=startDay(d),diff=Math.round((x-t)/864e5);return diff===0?'Today':diff===1?'Tomorrow':diff>1&&diff<7?DAYSL[d.getDay()]:DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3)};
+
+/* ---------- icons ---------- */
+const CLOUD='<path d="M20 46h28a11 11 0 0 0 0-22 15 15 0 0 0-29 3A9.5 9.5 0 0 0 20 46z" fill="#cfdcd8" />';
+const CLOUDD='<path d="M20 46h28a11 11 0 0 0 0-22 15 15 0 0 0-29 3A9.5 9.5 0 0 0 20 46z" fill="#8ea7a2" />';
+const SUN=(cx=32,cy=32,r=11)=>`<g stroke="var(--hi)" stroke-width="3.5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${cx+c*(r+5)}" y1="${cy+s*(r+5)}" x2="${cx+c*(r+11)}" y2="${cy+s*(r+11)}"/>`}).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--hi)"/>`;
+const MOONI=(cx=32,cy=30)=>`<path d="M${cx+6} ${cy-16}a16 16 0 1 0 12 24 13 13 0 0 1-12-24z" fill="#e6e1cf"/>`;
+function icon(code,day=1){
+ const k=wkind(code);let g='';
+ if(k==='clear')g=day?SUN():MOONI();
+ else if(k==='part')g=(day?SUN(24,22,8):MOONI(22,18))+CLOUD;
+ else if(k==='cloud')g=CLOUD;
+ else if(k==='fog')g=CLOUD+'<g stroke="#8ea7a2" stroke-width="3.5" stroke-linecap="round"><line x1="12" y1="52" x2="52" y2="52"/><line x1="18" y1="58" x2="46" y2="58"/></g>';
+ else if(k==='rain')g=CLOUDD+'<g stroke="var(--sea)" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="51" x2="21" y2="58"/><line x1="34" y1="51" x2="31" y2="58"/><line x1="44" y1="51" x2="41" y2="58"/></g>';
+ else if(k==='snow')g=CLOUD+'<g fill="#fff"><circle cx="23" cy="54" r="2.6"/><circle cx="33" cy="57" r="2.6"/><circle cx="43" cy="54" r="2.6"/></g>';
+ else g=CLOUDD+'<path d="M34 44l-7 10h6l-3 9 10-13h-6l4-6z" fill="var(--hi)"/>';
+ return `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`;
+}
+function wkind(c){c=+c;if(c<=1)return'clear';if(c===2)return'part';if(c===3)return'cloud';if(c===45||c===48)return'fog';if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'rain'}
+const WDESC={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((d%360)+360)%360/45)%8];
+const T=v=>v==null||isNaN(v)?'–':Math.round(cfg.units==='f'?v*9/5+32:v)+'°';
+
+/* ---------- data ---------- */
+const data={wx:LS.get('bd.wx',null),tide:LS.get('bd.tide',null),cal:{},calStatus:{},g:LS.get('bd.g',null),gStatus:null,photos:[],im:[],imAt:0,imStatus:null,imAlbums:null,sampleWx:false,sampleTide:false};
+function sampleWx(){const n=new Date(),d=startDay(n),iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());const hours=[],temps=[],rp=[],codes=[];
+ for(let i=0;i<48;i++){const t=new Date(d.getTime()+i*36e5);hours.push(iso(t)+'T'+pad(t.getHours())+':00');const h=t.getHours();temps.push(16+6*Math.sin((h-9)/24*2*Math.PI));rp.push(h>14&&h<19?40:10);codes.push(h>14&&h<19?61:h<7||h>20?1:2)}
+ const days=[...Array(7)].map((_,i)=>iso(new Date(d.getTime()+i*864e5)));
+ return {current:{temperature_2m:21,apparent_temperature:20,weather_code:2,wind_speed_10m:14,wind_direction_10m:225,relative_humidity_2m:68,is_day:1},
+  hourly:{time:hours,temperature_2m:temps,precipitation_probability:rp,weather_code:codes},
+  daily:{time:days,weather_code:[2,61,3,1,80,0,2],temperature_2m_max:[23,21,20,24,19,22,23],temperature_2m_min:[15,14,13,15,12,14,15],precipitation_probability_max:[20,70,30,5,60,0,10],sunrise:days.map(x=>x+'T05:58'),sunset:days.map(x=>x+'T20:35'),uv_index_max:[10,7,8,11,6,11,10]},_t:Date.now()}}
+function sampleTide(){const n=new Date(),d=startDay(n),t=[],h=[];for(let i=0;i<72;i++){const x=new Date(d.getTime()+i*36e5);t.push(x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())+'T'+pad(x.getHours())+':00');h.push(1.35*Math.cos((i-3.2)/12.42*2*Math.PI))}return {hourly:{time:t,sea_level_height_msl:h},_t:Date.now()}}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function loadWx(){
+ const p=cfg.place,u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&wind_speed_unit=kmh`;
+ try{const j=await getJSON(u);j._t=Date.now();j._k=p.lat+','+p.lon;data.wx=j;data.sampleWx=false;LS.set('bd.wx',j)}
+ catch(e){if(!data.wx||data.sampleWx||data.wx._k!==p.lat+','+p.lon){data.wx=sampleWx();data.sampleWx=true}}
+ paint(['weather','forecast','hourly','sun']);
+}
+async function loadTide(){
+ const p=cfg.tide,u=`https://marine-api.open-meteo.com/v1/marine?latitude=${p.lat}&longitude=${p.lon}&hourly=sea_level_height_msl&timezone=auto&past_days=1&forecast_days=3`;
+ try{const j=await getJSON(u);if(!j.hourly||!j.hourly.sea_level_height_msl||j.hourly.sea_level_height_msl.every(v=>v==null))throw new Error('No sea data at this point');j._t=Date.now();j._k=p.lat+','+p.lon;data.tide=j;data.sampleTide=false;data.tideErr='';LS.set('bd.tide',j)}
+ catch(e){data.tideErr=e.message;if(!data.tide||data.sampleTide||data.tide._k!==p.lat+','+p.lon){data.tide=sampleTide();data.sampleTide=true}}
+ paint(['tides']);
+}
+
+/* ---------- ICS calendars ---------- */
+function parseICSDate(v,params){
+ if(/VALUE=DATE(?!-)/.test(params)||/^\d{8}$/.test(v))return {d:new Date(+v.slice(0,4),v.slice(4,6)-1,+v.slice(6,8)),all:true};
+ const m=v.match(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z)?/);if(!m)return null;
+ const a=[+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)];
+ return {d:m[7]?new Date(Date.UTC(...a)):new Date(...a),all:false};
+}
+function parseICS(txt,from,to){
+ const lines=txt.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').split(/\r?\n/);const out=[];let ev=null;
+ for(const ln of lines){
+  if(ln==='BEGIN:VEVENT'){ev={ex:[]};continue}
+  if(ln==='END:VEVENT'){if(ev&&ev.s)expand(ev,from,to,out);ev=null;continue}
+  if(!ev)continue;const i=ln.indexOf(':');if(i<0)continue;const key=ln.slice(0,i),val=ln.slice(i+1),name=key.split(';')[0];
+  if(name==='DTSTART')ev.s=parseICSDate(val,key);else if(name==='DTEND')ev.e=parseICSDate(val,key);
+  else if(name==='SUMMARY')ev.t=val.replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\n/gi,' ');
+  else if(name==='RRULE')ev.r=Object.fromEntries(val.split(';').map(p=>p.split('=')));
+  else if(name==='EXDATE')val.split(',').forEach(x=>{const d=parseICSDate(x,key);if(d)ev.ex.push(d.d.getTime())});
+  else if(name==='STATUS')ev.st=val;
+ }
+ return out;
+}
+function expand(ev,from,to,out){
+ if(ev.st==='CANCELLED'||!ev.s)return;const s=ev.s.d,dur=ev.e?ev.e.d-s:(ev.s.all?864e5:0);
+ const push=d=>{if(ev.ex.includes(d.getTime()))return;const e=new Date(d.getTime()+dur);if(e>from&&d<to)out.push({s:d,e,all:ev.s.all,t:ev.t||'(No title)'})};
+ if(!ev.r){push(s);return}
+ const r=ev.r,f=r.FREQ,iv=+(r.INTERVAL||1),cnt=r.COUNT?+r.COUNT:1e9,until=r.UNTIL?parseICSDate(r.UNTIL,'').d:null;
+ const byday=r.BYDAY?r.BYDAY.split(',').map(x=>['SU','MO','TU','WE','TH','FR','SA'].indexOf(x.slice(-2))):null;
+ let n=0,k=0;
+ if(!r.COUNT){const per={DAILY:1,WEEKLY:7,MONTHLY:30.44,YEARLY:365.25}[f]*iv;if(per)k=Math.max(0,Math.floor((from-s)/(per*864e5))-2)}
+ const add=(y,mo,d)=>new Date(y,mo,d,s.getHours(),s.getMinutes(),s.getSeconds());
+ let guard=0;
+ while(n<cnt&&guard++<3000){
+  let cands=[];
+  if(f==='DAILY')cands=[add(s.getFullYear(),s.getMonth(),s.getDate()+k*iv)];
+  else if(f==='WEEKLY'){const ws=add(s.getFullYear(),s.getMonth(),s.getDate()-s.getDay()+k*7*iv);cands=(byday||[s.getDay()]).sort((a,b)=>a-b).map(dw=>add(ws.getFullYear(),ws.getMonth(),ws.getDate()+dw))}
+  else if(f==='MONTHLY')cands=[add(s.getFullYear(),s.getMonth()+k*iv,s.getDate())].filter(x=>x.getDate()===s.getDate());
+  else if(f==='YEARLY')cands=[add(s.getFullYear()+k*iv,s.getMonth(),s.getDate())];
+  else{push(s);return}
+  k++;
+  for(const c of cands){if(c<s)continue;if(until&&c>until)return;if(c>=to)return;n++;if(n>cnt)return;push(c)}
+ }
+}
+async function loadCals(){
+ const from=startDay(new Date()),to=new Date(from.getTime()+32*864e5);
+ for(const c of cfg.cals){
+  if(!c.on){data.cal[c.id]=[];continue}
+  try{
+   let txt=c.text||'';
+   if(SRV&&(c.url||c.srv)){const r=await srv('/api/ics/'+encodeURIComponent(c.id));if(r.status===502)throw new Error('The server couldn’t read that calendar link. Check the link.');if(!r.ok)throw new Error('Server error '+r.status);txt=await r.text();if(!/BEGIN:VCALENDAR/.test(txt))throw new Error('That link did not return a calendar file')}
+   else if(c.url){const u=c.url.trim().replace(/^webcal:/i,'https:');const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);txt=await r.text();if(!/BEGIN:VCALENDAR/.test(txt))throw new Error('That link did not return a calendar file')}
+   data.cal[c.id]=parseICS(txt,from,to);data.calStatus[c.id]={ok:true,msg:`${data.cal[c.id].length} events in the next month, read ${fmtT(new Date())}`};
+  }catch(e){data.calStatus[c.id]={ok:false,msg:(e instanceof TypeError?'This link can’t be read from a web page: the calendar’s server doesn’t allow it. Use Import file instead, or a link from a service that allows it.':e.message)};if(!data.cal[c.id])data.cal[c.id]=[]}
+ }
+ await loadGoogle();
+ paint(['calendar']);if(tab==='Calendars')renderPanel();
+}
+async function loadGoogle(){
+ const G=cfg.google;if(!G.url&&!(SRV&&G.srv)){data.g=null;data.gStatus=null;return}
+ try{const r=SRV?await srv('/api/google'):await fetch(G.url+(G.url.includes('?')?'&':'?')+'key='+encodeURIComponent(G.key));if(SRV&&r.status===502)throw new Error('The server couldn’t reach Google. Check the link and that the deployment allows Anyone.');if(!r.ok)throw new Error('Google answered with error '+r.status+'. Check the link and that the deployment allows Anyone.');
+  let j;try{j=await r.json()}catch(e){throw new Error('The link didn’t return dashboard data. Check that you copied the Web app URL that ends in /exec.')}
+  if(j.error==='wrong key')throw new Error('The key in your script doesn’t match. Copy the script again and redeploy it as a new version.');if(j.error)throw new Error(String(j.error));
+  for(const c of j.cals||[])for(const e of c.events||[]){e.s=e.all?parseLocal(e.s):new Date(e.s);e.e=e.all?parseLocal(e.e):new Date(e.e)}
+  j._t=Date.now();data.g=j;LS.set('bd.g',j);data.gStatus={ok:true,msg:`Connected. ${(j.cals||[]).length} calendars and ${j.mail?j.mail.unread:0} unread conversations, read ${fmtT(new Date())}.`}}
+ catch(e){data.gStatus={ok:false,msg:e instanceof TypeError?(location.protocol==='file:'?'Couldn’t reach Google. Check the internet connection and the link.':'This preview can’t reach Google. It works when the page runs from the downloaded file.'):e.message};
+  if(data.g&&data.g._t){for(const c of data.g.cals||[])for(const ev of c.events||[]){if(!(ev.s instanceof Date)){ev.s=ev.all?parseLocal(ev.s):new Date(ev.s);ev.e=ev.all?parseLocal(ev.e):new Date(ev.e)}}}}
+ paint(['calendar','mail']);if(tab==='Google')renderPanel();
+}
+const gcals=()=>(data.g&&data.g.cals||[]).map(c=>({id:'g:'+c.id,name:c.name,color:c.color,events:c.events||[]}));
+function sampleEvents(){const d=startDay(new Date()),at=(dd,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+dd,h,m);
+ return [{s:at(0,8,30),e:at(0,9,0),t:'Team stand-up',c:'#5fc4b4'},{s:at(0,12,30),e:at(0,13,30),t:'Lunch with Sam',c:'#ff8766'},{s:at(1,0,0),e:at(2,0,0),all:true,t:'Rubbish and recycling',c:'#f4d58d'},{s:at(1,17,30),e:at(1,18,30),t:'Gym',c:'#5fc4b4'},{s:at(2,9,0),e:at(2,10,0),t:'Dentist',c:'#ff8766'},{s:at(3,10,0),e:at(3,12,0),t:'Boat club working bee',c:'#f4d58d'}]}
+
+/* ---------- photos (IndexedDB media library) ---------- */
+let idb=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('bd-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+function dbAll(){return new Promise(res=>{if(!idb)return res([]);try{const q=idb.transaction('photos').objectStore('photos').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})}
+function dbPut(o){return new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction('photos','readwrite');t.objectStore('photos').put(o);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+function dbDel(id){return new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction('photos','readwrite');t.objectStore('photos').delete(id);t.oncomplete=()=>res(true)}catch(e){res(false)}})}
+async function loadPhotos(){if(SRV){try{const r=await srv('/api/photos');if(r.ok){const j=await r.json();data.photos=j.map(p=>({id:p.id,name:p.name||p.id,url:'/api/photos/'+encodeURIComponent(p.id)}))}}catch(e){}photosChanged();return}
+ for(const p of data.photos)URL.revokeObjectURL(p.url);const all=await dbAll();data.photos=all.map(p=>({id:p.id,name:p.name,url:URL.createObjectURL(p.blob)}));photosChanged()}
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',.88)};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+
+/* ---------- Immich (self-hosted photos) ---------- */
+const IMK={get(){if(SRV)return SRV.has.immich?'on server':'';try{return localStorage.getItem('bd.immich.key')||''}catch(e){return ''}},async set(v){if(SRV){const r=await srv('/api/secret',{method:'PUT',json:{immich:v}});if(r.ok)SRV.has.immich=!!v;return}try{if(v)localStorage.setItem('bd.immich.key',v);else localStorage.removeItem('bd.immich.key')}catch(e){}}};
+const imBase=()=>String(cfg.immich.url||'').trim().replace(/\/+$/,'').replace(/\/api$/i,'');
+const PERM={'/albums':'album.read','/search':'search.read and asset.read','/assets':'asset.view'};
+async function imFetch(path,o={}){const base=imBase(),key=IMK.get();
+ if(!base)throw new Error('Add your Immich address first.');if(!key)throw new Error('Add an Immich API key first.');
+ if(!/^https?:\/\//i.test(base))throw new Error('The address should start with http:// or https://, like http://192.168.1.20:2283');
+ if(SRV){let r;try{r=await srv('/api/immich'+path,{method:o.method||'GET',json:o.body})}catch(e){throw new Error('Can’t reach the dashboard server.')}
+  if(r.status===502)throw new Error('The dashboard server couldn’t reach Immich at '+base+'. Use an address that works from the server itself, such as its home network address or http://immich-server:2283 if both share a Docker network.');
+  if(r.status===428)throw new Error('Add an Immich API key first.');
+  const pk=Object.keys(PERM).find(k=>path.startsWith(k));if(r.status===401)throw new Error('Immich didn’t accept the API key. Check that you copied all of it.');if(r.status===403)throw new Error('The API key is missing a permission. Edit the key in Immich and tick '+(PERM[pk]||'asset.read')+'.');
+  if(!r.ok){const e=new Error('Immich answered with error '+r.status+' for '+path.split('?')[0]+'.');e.code=r.status;throw e}
+  return o.blob?r.blob():r.json()}
+ if(location.protocol==='https:'&&/^http:/i.test(base))throw new Error(PREVIEW?'This preview can’t reach your Immich server. It works from the downloaded file on the Surface.':'This page is on a secure (https) address and your Immich address starts with http://, which browsers block. Open the downloaded file on the Surface instead, or give Immich an https address.');
+ const h={'x-api-key':key};if(o.body)h['Content-Type']='application/json';let r;
+ try{r=await fetch(base+'/api'+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined})}
+ catch(e){throw new Error(PREVIEW?'This preview can’t reach your Immich server. It works from the downloaded file on the Surface.':'Couldn’t reach Immich at '+base+'. Check the address, and that this device is on the same network as the server. If both are right, Immich isn’t letting this page read from it yet. Do step 3 below on the server.')}
+ const pk=Object.keys(PERM).find(k=>path.startsWith(k));
+ if(r.status===401)throw new Error('Immich didn’t accept the API key. Check that you copied all of it.');
+ if(r.status===403)throw new Error('The API key is missing a permission. Edit the key in Immich and tick '+(PERM[pk]||'asset.read')+'.');
+ if(!r.ok){const e=new Error('Immich answered with error '+r.status+' for '+path.split('?')[0]+'.');e.code=r.status;throw e}
+ return o.blob?r.blob():r.json()}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const imItems=j=>Array.isArray(j)?j:j&&j.assets&&j.assets.items?j.assets.items:j&&j.items?j.items:[];
+async function imIds(n){const I=cfg.immich,img=a=>!a.type||a.type==='IMAGE';
+ if(I.from==='fav'){const j=await imFetch('/search/metadata',{method:'POST',body:{isFavorite:true,type:'IMAGE',size:500}});return imItems(j).filter(img).map(a=>a.id)}
+ if(I.from==='album'&&I.album){try{const j=await imFetch('/search/metadata',{method:'POST',body:{albumIds:[I.album],type:'IMAGE',size:1000}});const ids=imItems(j).filter(img).map(a=>a.id);if(ids.length)return ids}catch(e){if(!e.code)throw e}
+  const al=await imFetch('/albums/'+encodeURIComponent(I.album));return (al.assets||[]).filter(img).map(a=>a.id)}
+ try{const j=await imFetch('/search/random',{method:'POST',body:{size:n,type:'IMAGE'}});return imItems(j).filter(img).map(a=>a.id)}
+ catch(e){if(e.code!==400)throw e;const j=await imFetch('/search/random',{method:'POST',body:{size:n*2}});return imItems(j).filter(img).map(a=>a.id)}}
+async function imAlbums(){const out=new Map();for(const q of ['/albums','/albums?shared=true']){try{for(const a of await imFetch(q))out.set(a.id,{id:a.id,name:a.albumName||'Album',n:a.assetCount||0})}catch(e){if(q==='/albums')throw e}}return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name))}
+let imBusy=false;
+function imSay(ok,msg){data.imStatus={ok,msg};const el=$('#imStat');if(el){el.textContent=msg;el.className='status '+(ok?'good':'bad')}}
+async function loadImmich(force){const I=cfg.immich;if(!I.url||!IMK.get()){if(data.im.length){data.im.forEach(p=>URL.revokeObjectURL(p.url));data.im=[];photosChanged()}data.imStatus=null;return}
+ if(imBusy||(!force&&data.im.length&&Date.now()-data.imAt<Math.max(10,+I.refresh||60)*6e4))return;imBusy=true;
+ try{const n=num(I.count,5,200,40);imSay(true,'Connecting to Immich…');let ids=shuffle(await imIds(n)).slice(0,n);
+  if(!ids.length)throw new Error(I.from==='album'?'That album has no photos.':I.from==='fav'?'You have no favourite photos yet.':'Immich returned no photos.');
+  const out=[];let last=null;
+  for(const id of ids){imSay(true,`Loading photo ${out.length+1} of ${ids.length}…`);try{const b=await imFetch('/assets/'+id+'/thumbnail?size=preview',{blob:true});out.push({id:'im:'+id,url:URL.createObjectURL(b)})}catch(e){last=e;if(!out.length)throw e}}
+  data.im.forEach(p=>URL.revokeObjectURL(p.url));data.im=out;data.imAt=Date.now();
+  imSay(true,`Connected. ${out.length} photo${out.length===1?'':'s'} from ${I.from==='album'?(I.albumName||'your album'):I.from==='fav'?'your favourites':'your whole library'}, loaded ${fmtT(new Date())}.${last?' Some photos didn’t load.':''}`);photosChanged()}
+ catch(e){imSay(false,e.message)}
+ finally{imBusy=false;if(tab==='Immich'||tab==='Background')softRender()}}
+function photosChanged(){paint(['photos']);bgKey='';if(shown){const s=cfg.screens.find(x=>x.id===shown);if(s)renderBg(s)}startPhotos()}
+const pool=src=>src==='immich'||src==='Immich'?data.im:src==='mix'||src==='Both'?[...data.photos,...data.im]:data.photos;
+
+/* ---------- moon & tides math ---------- */
+function moon(d=new Date()){const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14),age=(((d-ref)/864e5)%syn+syn)%syn,ph=age/syn,ill=(1-Math.cos(2*Math.PI*ph))/2;
+ const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];return {age,ph,ill,name:names[Math.round(ph*8)%8]}}
+function moonSVG(ph){const r=28,c=32,k=Math.cos(2*Math.PI*ph),rx=Math.abs(k)*r,waxing=ph<.5;
+ // southern hemisphere view flips left/right
+ const south=cfg.place.lat<0,lit=waxing!==south?1:0;
+ const outer=`M${c} ${c-r}A${r} ${r} 0 0 ${lit} ${c} ${c+r}`,inner=`A${rx} ${r} 0 0 ${(k>0)===(lit===1)?0:1} ${c} ${c-r}`;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#1d3a3d"/><path d="${outer}${inner}Z" fill="#ece6d0"/></svg>`}
+function tideEvents(){const j=data.tide;if(!j||!j.hourly)return {ev:[],pts:[]};const t=j.hourly.time.map(parseLocal),h=j.hourly.sea_level_height_msl,ev=[];
+ for(let i=1;i<h.length-1;i++){if(h[i]==null||h[i-1]==null||h[i+1]==null)continue;const hi=h[i]>h[i-1]&&h[i]>=h[i+1],lo=h[i]<h[i-1]&&h[i]<=h[i+1];if(!hi&&!lo)continue;const den=h[i-1]-2*h[i]+h[i+1],off=den?(h[i-1]-h[i+1])/(2*den):0,v=h[i]-(h[i-1]-h[i+1])*off/4;ev.push({t:new Date(t[i].getTime()+off*36e5),h:v,hi})}
+ return {ev,pts:t.map((x,i)=>[x,h[i]])}}
+
+/* ---------- rendering blocks ---------- */
+const R={};
+R.clock=(b,n)=>{const h=n.getHours(),m=pad(n.getMinutes());const hh=cfg.h24?pad(h):(h%12||12);return `<div class="fill clock"><div class="t big">${hh}:${m}${b.opts.secs?`<span class="s">${pad(n.getSeconds())}</span>`:''}${cfg.h24?'':`<span>${h<12?'am':'pm'}</span>`}</div>${b.opts.date?`<div class="d">${DAYSL[n.getDay()]} ${n.getDate()} ${MON[n.getMonth()]}</div>`:''}</div>`};
+R.date=(b,n)=>`<div class="fill date"><div class="big"><b>${DAYSL[n.getDay()]}</b> ${n.getDate()} ${MON[n.getMonth()]}</div></div>`;
+const wxNote=()=>data.sampleWx?'<div class="note-s">Sample weather. Live weather loads when this page runs from the downloaded file.</div>':'';
+R.weather=()=>{const w=data.wx;if(!w)return '<div class="fill muted">Loading weather…</div>';const c=w.current,dl=w.daily;
+ return `<div class="lbl">${esc(cfg.place.name)}<small>${dl?`High ${T(dl.temperature_2m_max[0])} · Low ${T(dl.temperature_2m_min[0])}`:''}</small></div><div class="wx fill"><div class="main">${icon(c.weather_code,c.is_day)}<div><div class="temp big">${T(c.temperature_2m)}</div><div class="desc">${esc(WDESC[c.weather_code]||'')}</div></div></div><div class="sub"><span>Feels ${T(c.apparent_temperature)}</span><span>Wind ${Math.round(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</span><span>Humidity ${Math.round(c.relative_humidity_2m)}%</span>${dl&&dl.uv_index_max?`<span>UV ${Math.round(dl.uv_index_max[0])}</span>`:''}</div></div>${wxNote()}`};
+R.forecast=b=>{const w=data.wx;if(!w)return '';const d=w.daily,n=Math.min(+b.opts.days||5,d.time.length);let s='';
+ for(let i=0;i<n;i++){const dt=parseLocal(d.time[i]);s+=`<div class="${i?'':'today'}"><span class="dn">${i?DAYS[dt.getDay()]:'Today'}</span>${icon(d.weather_code[i],1)}<span class="mx">${T(d.temperature_2m_max[i])}</span><span class="mn">${T(d.temperature_2m_min[i])}</span><span class="rp">${d.precipitation_probability_max[i]??0}% rain</span></div>`}
+ return `<div class="fc">${s}</div>`};
+R.hourly=b=>{const w=data.wx;if(!w)return '';const hr=w.hourly,now=new Date();let i0=hr.time.findIndex(t=>parseLocal(t)>new Date(now.getTime()-36e5));if(i0<0)i0=0;const n=+b.opts.hours||12,sl=[];
+ for(let i=i0;i<Math.min(i0+n,hr.time.length);i++)sl.push(i);const ts=sl.map(i=>hr.temperature_2m[i]),mn=Math.min(...ts)-2,mx=Math.max(...ts)+1;
+ return `<div class="lbl">Next ${n} hours<small>${esc(cfg.place.name)}</small></div><div class="hr">${sl.map(i=>{const t=parseLocal(hr.time[i]),p=(hr.temperature_2m[i]-mn)/(mx-mn||1);return `<div><span class="tt">${T(hr.temperature_2m[i])}</span><i style="height:${Math.round(18+p*60)}%"></i><span class="rn">${hr.precipitation_probability[i]??0}%</span><span class="hh">${cfg.h24?pad(t.getHours()):(t.getHours()%12||12)+(t.getHours()<12?'a':'p')}</span></div>`}).join('')}</div>`};
+R.tides=()=>{const {ev,pts}=tideEvents(),now=new Date();if(!pts.length)return '<div class="fill muted">Loading tides…</div>';
+ const a=new Date(now.getTime()-6*36e5),z=new Date(now.getTime()+30*36e5),win=pts.filter(p=>p[0]>=a&&p[0]<=z&&p[1]!=null);
+ const hs=win.map(p=>p[1]),mn=Math.min(...hs),mx=Math.max(...hs),X=t=>(t-a)/(z-a)*1000,Y=v=>90-(v-mn)/((mx-mn)||1)*80;
+ const path=win.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ const nx=X(now),next=ev.filter(e=>e.t>now).slice(0,4);
+ const rising=next[0]&&next[0].hi;
+ return `<div class="lbl">Tides<small>${esc(cfg.tide.name)}${next[0]?` · ${rising?'rising':'falling'}`:''}</small></div>
+ <div class="curve"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}L1000 100L0 100Z" fill="var(--line)"/><path d="${path}" fill="none" stroke="var(--sea)" stroke-width="3" vector-effect="non-scaling-stroke"/><line x1="${nx}" x2="${nx}" y1="0" y2="100" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+ <div class="ev">${next.map(e=>`<div class="${e.hi?'hi':''}"><em>${e.hi?'High':'Low'} ${sameDay(e.t,now)?'':DAYS[e.t.getDay()]}</em><b>${fmtT(e.t,true)}</b><em>${e.h.toFixed(1)} m</em></div>`).join('')}</div>
+ <div class="note-s">${data.sampleTide?'Sample tides. Live tides load when this page runs from the downloaded file.':'Modelled, not for navigation.'}</div>`};
+R.calendar=b=>{const now=new Date(),from=startDay(now),to=new Date(from.getTime()+(+b.opts.days||3)*864e5),sel=String(b.opts.cals||'').split(',').filter(Boolean);
+ let list=[],sample=false;
+ const cals=cfg.cals.filter(c=>c.on&&(!sel.length||sel.includes(c.id))),gc=gcals().filter(c=>!sel.length||sel.includes(c.id));
+ if(!cfg.cals.length&&!cfg.google.url){list=sampleEvents();sample=true}else{for(const c of cals)for(const e of (data.cal[c.id]||[]))list.push({...e,c:c.color});for(const c of gc)for(const e of c.events)if(e.s instanceof Date)list.push({...e,c:c.color})}
+ list=list.filter(e=>e.e>now&&e.s<to).sort((x,y)=>x.s-y.s||(y.all?1:0)-(x.all?1:0)).slice(0,+b.opts.max||8);
+ let s='',last='';
+ for(const e of list){const d=e.s<from?from:e.s,k=startDay(d).getTime();if(k!==last){s+=`<div class="day">${dayName(d,now)}</div>`;last=k}
+  s+=`<div class="e"><i style="background:${esc(e.c||'var(--sea)')}"></i><span class="tm">${e.all?'All day':fmtT(e.s)}</span><span class="ti">${esc(e.t)}</span></div>`}
+ if(!list.length)s='<div class="muted">Nothing coming up.</div>';
+ return `<div class="lbl">Calendar</div><div class="cal fill" style="justify-content:flex-start">${s}</div>${sample?'<div class="note-s">Sample events. Add your calendars in Admin.</div>':''}`};
+R.todo=b=>{const L=cfg.todos.find(l=>l.id===b.opts.list)||cfg.todos[0];if(!L)return '<div class="fill muted">Add a list in Admin, Lists.</div>';
+ return `<div class="lbl">${esc(L.name)}<small>${L.items.filter(i=>!i.d).length} to do</small></div><ul>${L.items.map((it,i)=>`<li data-l="${esc(L.id)}" data-i="${i}" class="${it.d?'dn':''}"><span class="bx"></span>${esc(it.t)}</li>`).join('')}</ul>`};
+R.photos=b=>pool(b.opts.source).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos.<br>They stay on this device.'}</div>`;
+R.mail=b=>{const G=data.g;
+ if(!cfg.google.url)return `<div class="lbl">Inbox</div><div class="fill"><div class="n big">3</div><div class="muted">unread</div><div class="m"><b>Sam Taylor</b><span>9:12 am</span>${b.opts.subj?'<em>Saturday sailing?</em>':''}</div><div class="m"><b>Power company</b><span>Yesterday</span>${b.opts.subj?'<em>Your bill is ready</em>':''}</div></div><div class="note-s">Sample mail. Connect Gmail in Admin, Google.</div>`;
+ if(!G||!G.mail)return `<div class="lbl">Inbox</div><div class="fill muted">${esc(data.gStatus&&!data.gStatus.ok?data.gStatus.msg:'Loading mail…')}</div>`;
+ const now=new Date(),it=(G.mail.items||[]).slice(0,+b.opts.max||6);
+ return `<div class="lbl">Inbox<small>${G.mail.unread} unread</small></div><div class="fill" style="justify-content:flex-start">${it.length?it.map(m=>{const d=new Date(m.at);return `<div class="m"><b>${esc(m.from)}</b><span>${sameDay(d,now)?fmtT(d):dayName(d,now)}</span>${b.opts.subj?`<em>${esc(m.subj)}</em>`:''}</div>`}).join(''):'<div class="muted">No unread mail.</div>'}</div>`};
+const PREVIEW=!!(window.claude&&window.claude.use)&&location.protocol!=='file:';
+function mediaSrc(o){const u=String(o.url||'').trim();let m;
+ if(o.kind==='YouTube'){
+  if((m=u.match(/[?&]list=([\w-]+)/)))return `https://www.youtube-nocookie.com/embed/videoseries?list=${m[1]}&autoplay=1&mute=${o.mute?1:0}&loop=${o.loop?1:0}&rel=0`;
+  if((m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/)))return `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=${o.mute?1:0}&rel=0&playsinline=1${o.loop?'&loop=1&playlist='+m[1]:''}`;
+  return ''}
+ if(o.kind==='Spotify'){m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);return m?`https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0`:''}
+ return /^https:\/\//i.test(u)?u:''}
+R.media=b=>{const src=mediaSrc(b.opts);
+ if(!src)return `<div class="empty">${b.opts.url?'That link isn’t one this block can play. Tap Admin, Widgets to check the type.':'Paste a YouTube or Spotify link in Admin, Widgets.'}</div>`;
+ return `<iframe src="${esc(src)}" title="${esc(b.opts.kind)} player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${PREVIEW?'<div class="note-s" style="padding:6px 12px">Players don’t run inside this preview.</div>':location.protocol==='file:'&&b.opts.kind==='YouTube'?'<div class="note-s" style="padding:6px 12px">If YouTube shows error 153, run the page from a web address. See Admin, Advanced.</div>':''}`};
+const LINKOK=/^(https?:\/\/|spotify:|stremio:)/i;
+R.launch=b=>{const items=String(b.opts.links||'').split(';').map(x=>{const i=x.indexOf(',');return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(x=>x&&x[0]&&LINKOK.test(x[1]));
+ return `<div class="lbl">Open</div><div class="gl">${items.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')||'<span class="muted">Add buttons in Admin, Widgets.</span>'}</div>`};
+const TIM={};
+const fmtLeft=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+pad(m):m)+':'+pad(x)};
+const tLeft=t=>t.run?t.end-Date.now():t.left;
+R.timer=b=>{const t=TIM[b.id]||(TIM[b.id]={left:0,run:false,end:0,ring:false});const l=tLeft(t);
+ return `<div class="lbl">${esc(b.opts.label||'Timer')}<small>${t.ring?'Done':t.run?'Running':l>0?'Paused':''}</small></div><div class="big">${t.ring?'Done':fmtLeft(l)}</div><div class="tb">${t.ring?'<button data-t="stop" class="go" style="grid-column:1/-1">Stop</button>':`<button data-t="60">+1 min</button><button data-t="300">+5</button><button data-t="600">+10</button><button data-t="${t.run?'pause':'go'}" class="go">${t.run?'Pause':'Start'}</button>${l>0?'<button data-t="reset" style="grid-column:1/-1">Reset</button>':''}`}</div>`};
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const now=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0,now+i*.35);g.gain.linearRampToValueAtTime(.3,now+i*.35+.02);g.gain.linearRampToValueAtTime(0,now+i*.35+.25);o.start(now+i*.35);o.stop(now+i*.35+.3)}}catch(e){}}
+function timerTap(id,a){const t=TIM[id]||(TIM[id]={left:0,run:false,end:0,ring:false});
+ if(a==='stop'){t.ring=false;t.rang=0;t.left=0;t.run=false}
+ else if(a==='go'){if(t.left>0){t.run=true;t.end=Date.now()+t.left}}
+ else if(a==='pause'){t.left=Math.max(0,t.end-Date.now());t.run=false}
+ else if(a==='reset'){t.left=0;t.run=false}
+ else{const add=+a*1000;if(t.run)t.end+=add;else{t.left+=add}}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
+ paint(['timer'])}
+function timerTick(){let any=false;for(const [id,t] of Object.entries(TIM)){if(t.run&&t.end<=Date.now()){t.run=false;t.left=0;t.ring=true;t.rang=0}if(t.ring){any=true;if((t.rang=(t.rang||0)+1)<=120&&t.rang%4===1)beep();if(t.rang>120)t.ring=false}if(t.run)any=true}
+ for(const el of $$('.blk.t-timer',stage)){const b=blockOf(el);if(!b)continue;const t=TIM[b.id];el.classList.toggle('ring',!!(t&&t.ring));if(any)fillBlock(el)}}
+R.note=b=>`<div class="fill note">${esc(b.opts.text)}</div>`;
+R.countdown=b=>{const d=b.opts.date?parseLocal(b.opts.date):null,ok=d&&!isNaN(d),n=ok?Math.ceil((d-startDay(new Date()))/864e5):null;
+ return `<div class="fill cd"><div class="muted">${esc(b.opts.label)}</div><div class="big">${ok?(n>0?n+(n===1?' day':' days'):n===0?'Today':'Done'):'Set a date'}</div>${ok?`<div class="faint">${DAYSL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</div>`:''}</div>`};
+R.world=b=>{const n=new Date(),items=String(b.opts.zones||'').split(';').map(s=>s.split(',').map(x=>x.trim())).filter(x=>x[0]);
+ return `<div class="lbl">World clocks</div><div class="wc">${items.map(([nm,zone])=>{let t='–',d='';try{t=new Intl.DateTimeFormat('en-NZ',{timeZone:zone||undefined,hour:'numeric',minute:'2-digit',hour12:!cfg.h24}).format(n);d=new Intl.DateTimeFormat('en-NZ',{timeZone:zone||undefined,weekday:'short'}).format(n)}catch(e){d='Unknown zone'}return `<div><b>${esc(t)}</b><span>${esc(nm)} · ${esc(d)}</span></div>`}).join('')}</div>`};
+R.sun=()=>{const w=data.wx;if(!w||!w.daily)return '';const sr=parseLocal(w.daily.sunrise[0]),ss=parseLocal(w.daily.sunset[0]),len=(ss-sr)/6e4;
+ return `<div class="fill"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 44a26 26 0 0 1 52 0" fill="none" stroke="var(--line)" stroke-width="4"/>${SUN(32,40,9)}<rect x="0" y="44" width="64" height="20" fill="var(--bg)"/><line x1="4" y1="44" x2="60" y2="44" stroke="var(--soft)" stroke-width="2"/></svg><div><span>Sunrise</span><b>${fmtT(sr)}</b><span>Sunset</span><b>${fmtT(ss)}</b><span>${Math.floor(len/60)} h ${Math.round(len%60)} min of daylight</span></div></div>`};
+R.moon=()=>{const m=moon();return `<div class="fill"><span style="display:contents">${moonSVG(m.ph)}</span><div><b>${m.name}</b><span>${Math.round(m.ill*100)}% lit · day ${Math.floor(m.age)} of 29</span></div></div>`};
+
+/* ---------- Spotify ---------- */
+const SPK={get(k){try{return localStorage.getItem('bd.sp.'+k)||''}catch(e){return ''}},set(k,v){try{if(v)localStorage.setItem('bd.sp.'+k,v);else localStorage.removeItem('bd.sp.'+k)}catch(e){}}};
+const SP_SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing streaming user-read-email user-read-private';
+const spRedirect=()=>location.origin+(SRV?'/':location.pathname);
+const spPlace=()=>PREVIEW?'preview':location.protocol==='https:'||(location.protocol==='http:'&&/^127\.0\.0\.1$/.test(location.hostname)&&location.port)?'ok':location.protocol==='file:'?'file':'http';
+const spTok=()=>{try{return JSON.parse(SPK.get('tok')||'null')}catch(e){return null}};
+const spOn=()=>!!(SPK.get('id')&&spTok());
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const SPST={pl:null,at:0,err:'',devs:null,open:false,busy:false,wait:0,sdk:null,dev:'',sdkMsg:'',sig:''};
+async function spLogin(){const id=SPK.get('id');if(!id)return;
+ const ver=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16)));
+ const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+ SPK.set('ver',ver);SPK.set('state',st);
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:id,scope:SP_SCOPES,code_challenge_method:'S256',code_challenge:ch,redirect_uri:spRedirect(),state:st})}
+function spSaveTok(j,old){SPK.set('tok',JSON.stringify({a:j.access_token,r:j.refresh_token||(old&&old.r)||'',exp:Date.now()+(+j.expires_in||3600)*1000-60000}))}
+async function spTokenCall(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j}}
+async function spReturn(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return false;
+ const st=SPK.get('state'),ver=SPK.get('ver');if(!st||q.get('state')!==st)return false;
+ history.replaceState(null,'',location.pathname+location.hash);SPK.set('state','');
+ if(q.has('error')){SPST.err=q.get('error')==='access_denied'?'Spotify sign-in was cancelled.':'Spotify sign-in didn’t finish ('+q.get('error')+').';SPK.set('ver','');return true}
+ try{const {ok,j}=await spTokenCall({grant_type:'authorization_code',code:q.get('code'),redirect_uri:spRedirect(),client_id:SPK.get('id'),code_verifier:ver});SPK.set('ver','');
+  if(!ok||!j.access_token){SPST.err='Spotify didn’t accept the sign-in: '+(j.error_description||j.error||'no reason given')+'. Check the Client ID and the redirect address in Admin, Spotify.';return true}
+  spSaveTok(j);SPST.err='';toast('Signed in to Spotify.');spPoll(true);spSdk()}catch(e){SPST.err='Spotify couldn’t be reached to finish signing in. Check the internet connection and try again.'}
+ return true}
+let spRefreshing=null;
+async function spAccess(){const t=spTok();if(!t)return '';if(t.exp>Date.now())return t.a;if(!t.r)return '';
+ if(!spRefreshing)spRefreshing=(async()=>{try{const {ok,j}=await spTokenCall({grant_type:'refresh_token',refresh_token:t.r,client_id:SPK.get('id')});
+  if(ok&&j.access_token){spSaveTok(j,t);return j.access_token}
+  if(j.error==='invalid_grant'||j.error==='invalid_client'){SPK.set('tok','');SPST.pl=null;SPST.err='Spotify asks you to sign in again. It does this every six months, or after you remove access. Open Admin, Spotify.';}
+  return ''}catch(e){return ''}finally{setTimeout(()=>{spRefreshing=null},0)}})();
+ return spRefreshing}
+async function spApi(path,opt={},again=true){if(Date.now()<SPST.wait)throw new Error('Spotify asked to slow down. Trying again shortly.');
+ const a=await spAccess();if(!a)throw new Error(SPST.err||'Sign in to Spotify in Admin, Spotify.');
+ const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+a,...(opt.body?{'Content-Type':'application/json'}:{})}});
+ if(r.status===401&&again){const t=spTok();if(t){t.exp=0;SPK.set('tok',JSON.stringify(t))}return spApi(path,opt,false)}
+ if(r.status===429){SPST.wait=Date.now()+Math.min(120,+r.headers.get('Retry-After')||30)*1000;throw new Error('Spotify asked to slow down. Trying again shortly.')}
+ if(r.status===204||r.status===202)return null;
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const m=(j&&j.error&&(j.error.message||j.error))||('error '+r.status);const e=new Error(spWhy(r.status,String(m)));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
+ return j}
+function spWhy(st,m){if(/not registered|user may not be registered|developer dashboard/i.test(m))return 'Spotify says this account isn’t on your app’s user list. Add your name and Spotify email under User Management in your Spotify app.';
+ if(/premium/i.test(m))return 'Spotify says this needs Premium on the account you signed in with.';
+ if(st===404)return 'No speaker is active. Tap the speaker button and pick one.';
+ if(st===403)return 'Spotify refused that: '+m;
+ return 'Spotify: '+m}
+const spShown=()=>{const s=cfg.screens.find(x=>x.id===shown);return !!(s&&s.blocks.some(b=>b.type==='spotify'))};
+async function spPoll(force){if(SPST.busy||spPlace()!=='ok'||!spOn())return;if(!force&&(document.hidden||!(spShown()||($('#panel').classList.contains('open')&&tab==='Spotify'))))return;
+ SPST.busy=true;try{const j=await spApi('/me/player?additional_types=episode');SPST.pl=j;SPST.at=Date.now();SPST.err=''}catch(e){SPST.err=e.message}finally{SPST.busy=false}
+ const sig=JSON.stringify([SPST.err,SPST.pl&&SPST.pl.is_playing,SPST.pl&&SPST.pl.item&&SPST.pl.item.id,SPST.pl&&SPST.pl.device&&[SPST.pl.device.id,SPST.pl.device.volume_percent],SPST.open,SPST.sdkMsg]);
+ if(sig!==SPST.sig){SPST.sig=sig;paint(['spotify']);if($('#panel').classList.contains('open')&&tab==='Spotify')spStatusLine()}}
+function spProgress(){const p=SPST.pl;if(!p||!p.item)return [0,0];const d=p.item.duration_ms||0;let at=p.progress_ms||0;if(p.is_playing)at+=Date.now()-SPST.at;return [Math.min(at,d),d]}
+const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+pad(t%60)};
+function spTickBar(){if(!SPST.pl||!SPST.pl.is_playing)return;const [a,d]=spProgress();for(const el of $$('.blk.t-spotify',stage)){const i=$('.sp-p i',el),t=$('.sp-tm span',el);if(i&&d)i.style.width=(a/d*100).toFixed(2)+'%';if(t)t.textContent=mmss(a)}
+ if(d&&a>=d&&Date.now()-SPST.at>1500)spPoll()}
+const IC={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+R.spotify=b=>{const pl=spPlace(),lbl='<div class="lbl">Now playing</div>';
+ if(pl==='preview')return lbl+'<div class="sp-e">Spotify can’t be reached from this preview. Download the page and open it from its https address, as Admin, Spotify explains.</div>';
+ if(pl!=='ok')return lbl+'<div class="sp-e">Spotify sign-in needs the page on a web address that starts with https. Admin, Spotify has the steps.</div>';
+ if(!SPK.get('id'))return lbl+'<div class="sp-e">Connect your Spotify app in Admin, Spotify.</div>';
+ if(!spTok())return lbl+`<div class="sp-e">${SPST.err?`<span class="sp-err">${esc(SPST.err)}</span>`:''}<button type="button" class="sp-go" data-sp="login">Sign in to Spotify</button></div>`;
+ const p=SPST.pl,it=p&&p.item,dev=p&&p.device,o=b.opts;
+ const list=SPST.open?`<div class="sp-list"><div class="lbl">Play on<small><button type="button" class="sp-dev" data-sp="close">Close</button></small></div>${SPST.devs?SPST.devs.length?SPST.devs.map(d=>`<button type="button" class="${d.is_active?'on':''}" data-sp="to" data-v="${esc(d.id)}">${esc(d.name)} · ${esc(d.type)}</button>`).join(''):'<span class="muted">No speakers are awake. Open Spotify on your phone or computer, or turn on this screen as a speaker in Admin, Spotify.</span>':'<span class="muted">Looking for speakers…</span>'}</div>`:'';
+ const devBtn=`<button type="button" class="sp-dev" data-sp="dev" aria-label="Choose where it plays">${dev?esc(dev.name):'Pick a speaker'} ▾</button>`;
+ if(!it)return `<div class="sp"><div class="sp-m"><div class="lbl">Now playing<small>${devBtn}</small></div><div class="sp-e">${SPST.err?`<span class="sp-err">${esc(SPST.err)}</span>`:p?'Spotify is paused with nothing loaded.':'Nothing is playing. Start something on your phone, or tap the speaker button to pick where it plays.'}${SPST.dev?'<button type="button" class="sp-go" data-sp="here">Play on this screen</button>':''}</div></div>${list}</div>`;
+ const img=o.art&&((it.album&&it.album.images)||it.images||(it.show&&it.show.images)||[])[0];
+ const who=it.artists?it.artists.map(a=>a.name).join(', '):it.show?it.show.name:'';
+ const [a,d]=spProgress();
+ const vol=o.vol&&dev&&dev.supports_volume!==false&&dev.volume_percent!=null?`<div class="sp-v"><button type="button" data-sp="v" data-v="-10" aria-label="Quieter">−</button><span>Volume ${dev.volume_percent}%</span><button type="button" data-sp="v" data-v="10" aria-label="Louder">+</button></div>`:'';
+ return `<div class="sp">${img?`<img class="sp-art" src="${esc(img.url)}" alt="">`:''}<div class="sp-m"><div class="lbl">Now playing<small>${devBtn}</small></div>
+ <div class="sp-t">${esc(it.name)}</div><div class="sp-a">${esc(who)}${it.album&&it.album.name?' · '+esc(it.album.name):''}</div>
+ ${SPST.err?`<div class="sp-err">${esc(SPST.err)}</div>`:''}
+ <div class="sp-p"><i style="width:${d?(a/d*100).toFixed(2):0}%"></i></div><div class="sp-tm"><span>${mmss(a)}</span><span>${mmss(d)}</span></div>
+ <div class="sp-b"><button type="button" data-sp="prev" aria-label="Previous">${IC.prev}</button><button type="button" class="go" data-sp="toggle" aria-label="${p.is_playing?'Pause':'Play'}">${p.is_playing?IC.pause:IC.play}</button><button type="button" data-sp="next" aria-label="Next">${IC.next}</button></div>${vol}</div>${list}</div>`};
+async function spDevices(){try{const j=await spApi('/me/player/devices');SPST.devs=(j&&j.devices)||[]}catch(e){SPST.devs=[];SPST.err=e.message}paint(['spotify'])}
+async function spTap(a,v){if(a==='login'){spLogin();return}
+ if(a==='dev'){SPST.open=true;SPST.devs=null;paint(['spotify']);spDevices();return}
+ if(a==='close'){SPST.open=false;paint(['spotify']);return}
+ const p=SPST.pl;
+ try{
+  if(a==='toggle'){if(p&&p.is_playing){p.is_playing=false;p.progress_ms=spProgress()[0];SPST.at=Date.now();paint(['spotify']);await spApi('/me/player/pause',{method:'PUT'})}else{if(p){p.is_playing=true;SPST.at=Date.now();paint(['spotify'])}await spApi('/me/player/play',{method:'PUT'})}}
+  else if(a==='next')await spApi('/me/player/next',{method:'POST'});
+  else if(a==='prev')await spApi('/me/player/previous',{method:'POST'});
+  else if(a==='v'){const dv=p&&p.device;if(!dv)return;const n=Math.max(0,Math.min(100,(dv.volume_percent||0)+(+v)));dv.volume_percent=n;paint(['spotify']);await spApi('/me/player/volume?volume_percent='+n,{method:'PUT'})}
+  else if(a==='to'){SPST.open=false;paint(['spotify']);if(v===SPST.dev&&SPST.sdk)try{await SPST.sdk.activateElement()}catch(e){}await spApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[v],play:true})})}
+  else if(a==='here'){if(!SPST.dev)return;try{await SPST.sdk.activateElement()}catch(e){}await spApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[SPST.dev],play:true})})}
+  SPST.err=''}catch(e){SPST.err=e.message;if(e.status===404){SPST.open=true;SPST.devs=null;spDevices()}paint(['spotify'])}
+ setTimeout(()=>spPoll(true),600)}
+/* This screen as a Spotify speaker (Web Playback SDK). Spotify may refuse this for personal apps; remote control works either way. */
+function spSdk(){if(SPST.sdk||SPST.sdkLoading||!cfg.sp.speaker||spPlace()!=='ok'||!spOn())return;SPST.sdkLoading=true;SPST.sdkMsg='Starting…';
+ const fail=m=>{SPST.sdkMsg=m;SPST.sdkLoading=false;paint(['spotify']);spStatusLine()};
+ window.onSpotifyWebPlaybackSDKReady=()=>{try{const pl=new window.Spotify.Player({name:cfg.sp.name||'Home dashboard',getOAuthToken:cb=>{spAccess().then(cb)},volume:.6});SPST.sdk=pl;
+  const to=setTimeout(()=>{if(!SPST.dev)fail('Spotify hasn’t made this screen a speaker. Spotify changed its rules for personal apps in 2026 and this part may not work for now. Playing on your phone or other speakers still works.')},25000);
+  pl.addListener('ready',({device_id})=>{clearTimeout(to);SPST.dev=device_id;SPST.sdkLoading=false;SPST.sdkMsg='This screen is a Spotify speaker called '+(cfg.sp.name||'Home dashboard')+'. Pick it from your phone, or tap Play on this screen.';paint(['spotify']);spStatusLine()});
+  pl.addListener('not_ready',()=>{SPST.dev='';SPST.sdkMsg='This screen went offline as a speaker. It reconnects on its own.';spStatusLine()});
+  pl.addListener('initialization_error',({message})=>{clearTimeout(to);fail('This browser can’t play Spotify itself ('+message+'). Use Edge or Chrome.')});
+  pl.addListener('authentication_error',({message})=>{clearTimeout(to);fail('Spotify didn’t accept the sign-in for playing here ('+message+'). Try Sign out, then Sign in again.')});
+  pl.addListener('account_error',()=>{clearTimeout(to);fail('Spotify says playing on this screen needs Premium.')});
+  pl.addListener('playback_error',({message})=>{SPST.err='Spotify couldn’t play here: '+message;paint(['spotify'])});
+  pl.addListener('autoplay_failed',()=>{SPST.err='Tap Play on the screen once so the browser lets it make sound.';paint(['spotify'])});
+  pl.addListener('player_state_changed',()=>{setTimeout(()=>spPoll(true),400)});
+  pl.connect().then(ok=>{if(!ok){clearTimeout(to);fail('Spotify didn’t let this screen connect as a speaker. Playing on your phone or other speakers still works.')}})}catch(e){fail('Spotify’s player didn’t start here.')}};
+ const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';sc.onerror=()=>fail('Spotify’s player couldn’t be loaded. Check the internet connection.');document.head.appendChild(sc)}
+function spStopSdk(){try{SPST.sdk&&SPST.sdk.disconnect()}catch(e){}SPST.sdk=null;SPST.dev='';SPST.sdkLoading=false;SPST.sdkMsg=''}
+function spStatusLine(){const el=$('#spStat');if(!el)return;const t=spText();el.className='status '+t[1];el.textContent=t[0];const k=$('#spSdkStat');if(k)k.textContent=cfg.sp.speaker?SPST.sdkMsg||'Not started yet.':'Turned off.'}
+function spText(){const pl=spPlace();if(pl==='preview')return ['Spotify can’t be reached from this preview. Use the downloaded page on its https address.','bad'];
+ if(pl!=='ok')return ['This page is open from '+(pl==='file'?'a file':'an http address')+'. Spotify sign-in needs an address that starts with https.','bad'];
+ if(!SPK.get('id'))return ['Not connected yet.',''];if(!spTok())return [SPST.err||'Your app is saved. Sign in to finish.',SPST.err?'bad':''];
+ if(SPST.err)return [SPST.err,'bad'];const p=SPST.pl;return [p&&p.device?'Connected. Playing on '+p.device.name+'.':'Connected. Nothing is playing right now.','good']}
+
+/* ---------- screen choice ---------- */
+let manual=null,loopIdx=0,loopAt=0,editing=false;
+function activeScreen(){const n=new Date();
+ if(manual&&manual.until>Date.now()){const s=cfg.screens.find(x=>x.id===manual.id);if(s)return s}
+ if(!editing)for(const s of cfg.screens)if(s.sched&&s.sched.on&&inWindow(s.sched.from,s.sched.to,n,s.sched.days))return s;
+ if(cfg.loop.on&&!editing){const L=cfg.screens.filter(s=>s.loop);if(L.length){if(Date.now()-loopAt>=Math.max(5,+cfg.loop.secs||60)*1000){loopIdx=(loopIdx+1)%L.length;loopAt=Date.now()}return L[loopIdx%L.length]}}
+ return cfg.screens.find(s=>s.id===cfg.current)||cfg.screens[0]}
+const SCENE=(()=>{let r=7,st='';const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+ for(let i=0;i<90;i++)st+=`<circle cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*450).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`;
+ let city='';for(let i=0;i<30;i++)city+=`<rect x="${30+i*16}" y="${628-((i*37)%26)}" width="3" height="3"/>`;
+ return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="skG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03110f"/><stop offset="1" stop-color="#11414a"/></linearGradient><linearGradient id="wtG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d343a"/><stop offset="1" stop-color="#020c0c"/></linearGradient></defs>
+ <rect width="1600" height="900" fill="url(#skG)"/>${st}<circle cx="1250" cy="180" r="120" fill="#efe9d4" opacity=".05"/><circle cx="1250" cy="180" r="44" fill="#efe9d4" opacity=".92"/>
+ <path d="M0 646C200 606 380 612 540 640L0 652Z" fill="#0a2c31"/>
+ <path d="M400 648C620 566 760 522 834 514C908 522 1050 566 1270 648Z" fill="#0e363c"/>
+ <path d="M800 520Q834 504 868 520Q834 514 800 520Z" fill="#1a4a50"/>
+ <path d="M1180 652C1330 620 1470 610 1600 622V660H1180Z" fill="#082427"/>
+ <rect y="644" width="1600" height="256" fill="url(#wtG)"/>
+ <g stroke="#efe9d4" stroke-linecap="round" opacity=".3">${[0,1,2,3,4,5,6].map(i=>`<line x1="${1222-i*7}" x2="${1278+i*7}" y1="${676+i*28}" y2="${676+i*28}" stroke-width="${(3-i*.3).toFixed(1)}"/>`).join('')}</g>
+ <g fill="#f4d58d" opacity=".75">${city}</g></svg>`})();
+const bgEl=$('#bg');let bgTimer=0,bgKey='';
+const BGPHOTO=m=>m==='photos'||m==='immich'||m==='mix';
+const bgPool=s=>pool(s.bg==='photos'?'device':s.bg);
+function renderBg(s){const mode=s.bg||'scene',ph=BGPHOTO(mode)?bgPool(s):[],usePh=ph.length>0,key=mode+'|'+s.bgColor+'|'+(usePh?ph.length+'|'+data.imAt+'|'+s.bgSecs+'|'+s.zoom+'|'+s.bgFit:'');
+ document.body.classList.toggle('pbg',mode!=='plain');if(key===bgKey)return;bgKey=key;clearInterval(bgTimer);bgEl.style.background='';
+ if(mode==='plain'){bgEl.innerHTML='';bgEl.style.background=s.bgColor||'';return}
+ if(!usePh){bgEl.innerHTML=SCENE;return}
+ bgEl.innerHTML='<div class="scrim"></div>';const order=shuffle(ph.map((_,i)=>i));let i=0;
+ const show=()=>{const p=ph[order[i++%order.length]];if(!p)return;const img=new Image();img.alt='';if(s.zoom)img.className='kb';img.style.objectFit=s.bgFit||'cover';img.src=p.url;
+  img.onload=()=>{bgEl.insertBefore(img,bgEl.lastChild);requestAnimationFrame(()=>requestAnimationFrame(()=>{img.classList.add('on');const old=$$('img',bgEl).filter(x=>x!==img);setTimeout(()=>old.forEach(o=>o.remove()),2300)}))}};
+ show();bgTimer=setInterval(show,Math.max(5,+s.bgSecs||30)*1000)}
+let shown=null;
+const stage=$('#stage');
+function renderStage(force){const s=activeScreen();if(!force&&shown===s.id)return;shown=s.id;
+ stage.innerHTML=s.blocks.filter(b=>TYPES[b.type]).map(b=>`<section class="blk t-${b.type}${b.panel?' panel':''}${b.type==='clock'?' ':''}" data-id="${b.id}" data-name="${esc(TYPES[b.type].name)}" style="grid-area:${b.y}/${b.x}/span ${b.h}/span ${b.w}"></section>`).join('');
+ for(const el of $$('.blk',stage))fillBlock(el);
+ $('#sname').textContent=s.name;renderBg(s);flashBar();applyWhen();startPhotos();
+}
+const blockOf=el=>{const s=cfg.screens.find(x=>x.id===shown);return s&&s.blocks.find(b=>b.id===el.dataset.id)};
+function fillBlock(el){const b=blockOf(el);if(!b)return;el.classList.toggle('sel',editing&&sel===b.id);
+ if(b.type==='photos'){const keep=$$('img',el);el.innerHTML=R.photos(b);keep.forEach(i=>el.appendChild(i))}
+ else el.innerHTML=(R[b.type]?R[b.type](b,new Date()):'')||'';
+ if(editing)el.insertAdjacentHTML('beforeend',`<div class="wbx"><button type="button" data-bx="set">Change</button><button type="button" class="x" data-bx="del" aria-label="Remove ${esc(TYPES[b.type].name)}">×</button></div><div class="rz" aria-hidden="true"></div>`)}
+function paint(types){for(const el of $$('.blk',stage)){const b=blockOf(el);if(b&&types.includes(b.type))fillBlock(el)}}
+function applyWhen(){const n=new Date();for(const el of $$('.blk',stage)){const b=blockOf(el);if(!b)continue;el.hidden=!editing&&!!(b.when&&b.when.from&&b.when.to)&&!inWindow(b.when.from,b.when.to,n)}}
+
+/* photos slideshow */
+let phTimers=[];
+function startPhotos(){phTimers.forEach(clearInterval);phTimers=[];
+ for(const el of $$('.blk.t-photos',stage)){const b=blockOf(el),ph=b?pool(b.opts.source):[];if(!b||!ph.length)continue;
+  let order=ph.map((_,i)=>i);if(b.opts.shuffle)shuffle(order);let i=0;
+  const show=()=>{const p=ph[order[i%order.length]];i++;if(!p)return;const img=new Image();img.alt='';img.style.objectFit=b.opts.fit||'cover';img.style.opacity=0;img.src=p.url;img.onload=()=>{el.prepend(img);requestAnimationFrame(()=>{img.style.opacity=1;const old=$$('img',el).slice(1);setTimeout(()=>old.forEach(o=>o.remove()),1400)})}};
+  $$('img',el).forEach(o=>o.remove());show();phTimers.push(setInterval(show,Math.max(5,+b.opts.secs||30)*1000))}}
+
+/* ---------- ticking ---------- */
+let lastMin=-1;
+function tick(){const n=new Date();
+ for(const el of $$('.blk.t-clock',stage)){const b=blockOf(el);if(b&&(b.opts.secs||n.getMinutes()!==lastMin))fillBlock(el)}
+ for(const el of $$('.blk.t-world',stage)){const b=blockOf(el);if(b&&n.getSeconds()===0)fillBlock(el)}
+ if(n.getMinutes()!==lastMin){lastMin=n.getMinutes();paint(['date','countdown','tides','moon','calendar','hourly']);applyWhen();night()}
+ timerTick();spTickBar();renderStage(false);
+}
+/* night dimming */
+let wakeUntil=0;
+function night(){const N=cfg.night,on=N.on&&inWindow(N.from,N.to)&&Date.now()>wakeUntil;$('#dim').style.opacity=on?N.level:0;document.body.classList.toggle('warm',on&&N.warm)}
+
+/* toolbar */
+let barT=0;
+function flashBar(){$('#bar').classList.remove('off');$('#sname').classList.remove('off');clearTimeout(barT);if(!editing&&!$('#panel').classList.contains('open'))barT=setTimeout(()=>{$('#bar').classList.add('off');$('#sname').classList.add('off')},4000)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel')){if(cfg.night.on&&inWindow(cfg.night.from,cfg.night.to)&&Date.now()>wakeUntil){wakeUntil=Date.now()+30000;night();setTimeout(night,30500)}flashBar()}},true);
+document.addEventListener('mousemove',flashBar);
+$('#bSet').onclick=()=>openPanel(editing?'Widgets':null);
+$('#bAdd').onclick=()=>{adm=shown;sel=null;openPanel('Widgets');setTimeout(()=>{const g=$('#addG');g&&g.scrollIntoView({block:'start'})},60)};
+$('#bBg').onclick=()=>{adm=shown;openPanel('Background')};
+$('#pClose').onclick=closePanel;
+$('#bNext').onclick=()=>{const cur=activeScreen(),i=cfg.screens.indexOf(cur),nx=cfg.screens[(i+1)%cfg.screens.length];showScreen(nx)};
+function showScreen(sc){manual={id:sc.id,until:Date.now()+10*6e4};if(!cfg.loop.on){cfg.current=sc.id;save()}renderStage(true)}
+$('#bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#bFull').textContent='Press F11'}};
+document.addEventListener('fullscreenchange',()=>{$('#bFull').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+$('#bEdit').onclick=()=>setEdit(!editing);
+function setEdit(on){if(on&&needPin(()=>setEdit(true)))return;editing=on;if(on){const s=activeScreen();cfg.current=s.id;adm=s.id;manual=null;save()}else sel=null;$('#bEdit').classList.toggle('on',on);$('#bEdit').textContent=on?'Done editing':'Edit layout';$('#bar').classList.toggle('editing',on);stage.classList.toggle('edit',on);renderStage(true);flashBar();if(on)toast('Drag a widget to move it, pull its corner to resize, or use its buttons.')}
+
+/* to-do ticking on the screen */
+stage.addEventListener('click',e=>{if(editing){if(e.target.closest('a'))e.preventDefault();const bx=e.target.closest('[data-bx]');if(bx){const el=bx.closest('.blk'),b=el&&blockOf(el);if(!b)return;adm=shown;if(bx.dataset.bx==='del')removeBlock(curScreen(),b.id);else{sel=b.id;openPanel('Widgets')}}return}
+ const sb=e.target.closest('[data-sp]');if(sb){spTap(sb.dataset.sp,sb.dataset.v);return}
+ const tb=e.target.closest('[data-t]');if(tb){const el=tb.closest('.blk');if(el)timerTap(el.dataset.id,tb.dataset.t);return}
+ const li=e.target.closest('li[data-l]');if(!li)return;const L=cfg.todos.find(l=>l.id===li.dataset.l);if(!L)return;const it=L.items[+li.dataset.i];it.d=!it.d;if(SRV&&!SRV.auth){LS.set('bd.cfg.v1',cfg);srv('/api/tick',{method:'POST',json:{list:L.id,i:+li.dataset.i,d:it.d}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)SRV.v=j.v}).catch(()=>{})}else save();paint(['todo'])});
+
+/* ---------- drag & resize in edit mode ---------- */
+let sel=null,drag=null;
+stage.addEventListener('pointerdown',e=>{if(!editing||e.target.closest('.wbx'))return;const el=e.target.closest('.blk');if(!el)return;const b=blockOf(el);if(!b)return;e.preventDefault();
+ const r=stage.getBoundingClientRect(),cs=getComputedStyle(stage),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop);
+ drag={b,el,rz:!!e.target.closest('.rz'),x0:e.clientX,y0:e.clientY,o:{x:b.x,y:b.y,w:b.w,h:b.h},cw:(r.width-2*pl)/12,ch:(r.height-2*pt)/8,moved:false};el.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=Math.round((e.clientX-drag.x0)/drag.cw),dy=Math.round((e.clientY-drag.y0)/drag.ch),b=drag.b,o=drag.o;if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>6)drag.moved=true;
+ if(drag.rz){b.w=Math.max(1,Math.min(13-o.x,o.w+dx));b.h=Math.max(1,Math.min(9-o.y,o.h+dy))}else{b.x=Math.max(1,Math.min(13-o.w,o.x+dx));b.y=Math.max(1,Math.min(9-o.h,o.y+dy))}
+ drag.el.style.gridArea=`${b.y}/${b.x}/span ${b.h}/span ${b.w}`});
+stage.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;save();sel=d.b.id;$$('.blk',stage).forEach(x=>x.classList.toggle('sel',x.dataset.id===sel))});
+
+/* ---------- admin page ---------- */
+const TABS=[['Start','Start here'],['Screens','Screens'],['Widgets','Widgets'],['Background','Background'],['Photos',SRV?'Photos on the server':'Photos on this device'],['Immich','Immich photos'],['Spotify','Spotify'],['Weather','Weather and place'],['Calendars','Calendars'],['Google','Google'],['Lists','Lists'],['Night','Night'],['Advanced','Advanced']];
+let tab='Start',adm=null,lastTab='';
+function openPanel(t){if(needPin(()=>openPanel(t)))return;if(t)tab=t;if(!adm||!cfg.screens.some(s=>s.id===adm))adm=shown||activeScreen().id;$('#panel').classList.add('open');renderPanel();clearTimeout(barT);maybeAlbums()}
+function closePanel(){$('#panel').classList.remove('open');const s=curScreen();if(s&&s.id!==shown&&!editing)showScreen(s);else renderStage(true);flashBar()}
+function maybeAlbums(){if(tab==='Immich'&&!data.imAlbums&&!data.imAlbBusy&&cfg.immich.url&&IMK.get())refreshAlbums()}
+async function refreshAlbums(){data.imAlbBusy=true;try{data.imAlbums=await imAlbums();data.imAlbErr=''}catch(e){data.imAlbErr=e.message}finally{data.imAlbBusy=false;if(tab==='Immich')softRender()}}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}" data-tab="${k}" ${k===tab?'aria-current="page"':''}>${l}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderPanel();maybeAlbums()}};
+const fld=(label,html)=>`<label class="f"><span>${label}</span>${html}</label>`;
+const inp=(id,val,type='text',extra='')=>`<input id="${id}" type="${type}" value="${esc(val)}" ${extra}>`;
+const chk=(id,on,label)=>`<label class="ck"><input id="${id}" type="checkbox" ${on?'checked':''}> ${label}</label>`;
+const daysPick=(pre,days)=>`<div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" data-day="${pre}" value="${i}" ${days.includes(i)?'checked':''}>${d.slice(0,2)}</label>`).join('')}</div>`;
+function curScreen(){return cfg.screens.find(s=>s.id===adm)||cfg.screens.find(s=>s.id===shown)||cfg.screens[0]}
+const typing=()=>{const a=document.activeElement;return !!a&&pb.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'};
+function softRender(){if($('#panel').classList.contains('open')&&!typing())renderPanel()}
+let tT=0,undoFn=null;
+function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="tUndo">Undo</button>':''}`;undoFn=undo||null;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');undoFn=null},undo?9000:4500)}
+$('#toast').addEventListener('click',e=>{if(e.target.id==='tUndo'&&undoFn){const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f()}});
+function removeBlock(s,id){const i=s.blocks.findIndex(b=>b.id===id);if(i<0)return;const b=s.blocks.splice(i,1)[0];if(sel===id)sel=null;save();renderStage(true);softRender();
+ toast(TYPES[b.type].name+' removed from '+s.name+'.',()=>{s.blocks.splice(Math.min(i,s.blocks.length),0,b);sel=b.id;save();renderStage(true);softRender()})}
+function freeSpot(s,w,h){const used=new Set();for(const b of s.blocks)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)used.add(x+','+y);
+ for(const [ww,hh] of [[w,h],[3,2],[2,2],[2,1]])for(let y=1;y<=9-hh;y++)for(let x=1;x<=13-ww;x++){let ok=true;for(let yy=y;yy<y+hh&&ok;yy++)for(let xx=x;xx<x+ww;xx++)if(used.has(xx+','+yy)){ok=false;break}if(ok)return {x,y,w:ww,h:hh}}
+ return {x:1,y:1,w,h}}
+const BGS=[['photos','Photos on this device'],['immich','Immich photos'],['mix','Both photo sets'],['scene','Night harbour picture'],['plain','Plain colour']];
+const SCENEBG='linear-gradient(180deg,#03110f,#11414a 68%,#0d343a 70%,#020c0c)';
+function bgStyle(s){const m=s.bg||'scene';if(BGPHOTO(m)){const p=bgPool(s)[0];return p?`background-image:url('${p.url}')`:`background:${SCENEBG}`}if(m==='plain')return `background:${esc(s.bgColor||'#061a1c')}`;return `background:${SCENEBG}`}
+function mini(s,big){return `<div class="mini${big?' big':''}" style="${bgStyle(s)}">${s.blocks.filter(b=>TYPES[b.type]).map(b=>{const ga=`grid-area:${b.y}/${b.x}/span ${b.h}/span ${b.w}`;return big?`<button type="button" data-a="pick" data-id="${b.id}" class="${b.id===sel?'on':''}" style="${ga}">${esc(TYPES[b.type].name)}</button>`:`<i style="${ga}">${esc(TYPES[b.type].name)}</i>`}).join('')}</div>`}
+const screenChips=()=>`<div class="chips">${cfg.screens.map(s=>`<button type="button" class="btn ${s.id===curScreen().id?'on':''}" data-a="adm" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
+const SPOTS={bedside:['Bedside table','A big clock, warm and dimmed at night, and the night clock from 10 pm.'],kitchen:['Kitchen bench','A timer, the shopping list, calendar and weather. No night dimming.'],wall:['On the wall','The family calendar over your photos, gently dimmed at night.']};
+const OLDN={home:'Bedside',night:'Night',family:'Family'};
+function ensureScreen(k){let s=cfg.screens.find(x=>x.tpl===k)||cfg.screens.find(x=>x.name===TPL[k].name||x.name===OLDN[k]);
+ if(!s){if(k==='kitchen'&&!cfg.todos.some(l=>/shop/i.test(l.name)))cfg.todos.push({id:uid(),name:'Shopping',items:[]});s=linkLists(newScreen(k));cfg.screens.push(s)}return s}
+function applySpot(k){const nc=ensureScreen('night');let main;
+ if(k==='bedside'){main=ensureScreen('home');cfg.night.on=true;nc.sched.on=true}
+ else if(k==='kitchen'){main=ensureScreen('kitchen');cfg.night.on=false;nc.sched.on=false}
+ else{main=ensureScreen('family');main.bg=data.im.length?'immich':'photos';cfg.night.on=true;cfg.night.level=.4;nc.sched.on=false}
+ cfg.spot=k;cfg.current=main.id;adm=main.id;manual=null;save();shown=null;renderStage(true);night()}
+const P={};
+P.Start=()=>{const cur=activeScreen();return `<h3>Where is this screen?</h3><p>Pick one and the dashboard sets itself up for that spot. You can change anything afterwards.</p>
+ <div class="cards">${Object.entries(SPOTS).map(([k,[n,d]])=>`<button type="button" class="card ${cfg.spot===k?'on':''}" data-a="spot" data-k="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <h3>Quick changes</h3><p>Showing now: <b>${esc(cur.name)}</b></p>
+ <div class="big-actions"><button class="btn" data-a="go" data-k="Background">Change the background</button><button class="btn" data-a="go" data-k="Widgets">Change or remove widgets</button><button class="btn" data-a="editon">Move widgets on the screen</button><button class="btn" data-a="go" data-k="Photos">Add photos</button><button class="btn" data-a="go" data-k="Immich">Connect Immich</button><button class="btn" data-a="go" data-k="Screens">Add or switch screens</button></div>
+ <p>The buttons on the dashboard hide after a few seconds. Tap anywhere to bring them back.</p>`};
+P.Screens=()=>{const cur=activeScreen(),s=curScreen();return `<h3>Your screens</h3><p>Tap Edit to change a screen, or Show to put it on the dashboard.</p>
+ <div class="cards">${cfg.screens.map((x,i)=>`<div class="card ${x.id===s.id?'on':''}">${mini(x)}<b>${esc(x.name)}${x.id===cur.id?' <small>(showing)</small>':''}</b><small>${x.sched.on?'Shows from '+esc(x.sched.from)+' to '+esc(x.sched.to):cfg.loop.on&&x.loop?'In the loop':'&nbsp;'}</small><div class="btns"><button class="btn pri" data-a="adm" data-id="${x.id}" data-go="Widgets">Edit</button><button class="btn" data-a="show" data-i="${i}">Show</button>${i?`<button class="btn" data-a="up" data-i="${i}">Move up</button>`:''}<button class="btn" data-a="dup" data-i="${i}">Copy</button><button class="btn dan" data-a="del" data-i="${i}">Delete</button></div></div>`).join('')}</div>
+ <h3>Add a screen</h3><div class="cards">${Object.entries(TPL).map(([k,t])=>`<button type="button" class="card" data-a="add" data-k="${k}"><b>${t.name}</b><small>${t.d}</small></button>`).join('')}</div>
+ <h3>Settings for ${esc(s.name)}</h3>${screenChips()}
+ ${fld('Name',inp('sName',s.name))}
+ ${chk('sLoop',s.loop,'Include in the screen loop')}
+ ${chk('sSch',s.sched.on,'Show this screen at set times')}
+ ${s.sched.on?`<div class="g2">${fld('From',inp('sFrom',s.sched.from,'time'))}${fld('To',inp('sTo',s.sched.to,'time'))}</div>${daysPick('s',s.sched.days)}<p>During these hours this screen takes over from the loop or your chosen screen.</p>`:''}
+ <h3>Screen loop</h3>${chk('lOn',cfg.loop.on,'Rotate through the screens in the loop')}${cfg.loop.on?fld('Seconds on each screen',inp('lSecs',cfg.loop.secs,'number','min="5" max="86400"')):''}`};
+P.Widgets=()=>{const s=curScreen(),b=s.blocks.find(x=>x.id===sel);
+ let h=`<h3>Widgets on ${esc(s.name)}</h3>${screenChips()}<p>Tap a widget to change or remove it.</p>${mini(s,true)}`;
+ if(b){const T=TYPES[b.type];h+=`<h3>${esc(T.name)}</h3><div class="btns"><button class="btn dan" data-a="delb">Remove this widget</button><button class="btn" data-a="dupb">Make a copy</button><button class="btn" data-a="editon">Drag it on the screen</button><button class="btn" data-a="unsel">Done</button></div>
+  <p>Move and resize</p><div class="nudge">${[['x',-1,'Left'],['x',1,'Right'],['y',-1,'Up'],['y',1,'Down'],['w',-1,'Narrower'],['w',1,'Wider'],['h',-1,'Shorter'],['h',1,'Taller']].map(([k,d,l])=>`<button class="btn" data-a="mv" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>`;
+  for(const [k,l,kind,a,z] of (FIELDS[b.type]||[])){const v=b.opts[k];
+   if(kind==='check')h+=chk('o_'+k,v,l);
+   else if(kind==='num')h+=fld(l,inp('o_'+k,v,'number',`min="${a}" max="${z}"`));
+   else if(kind==='select')h+=fld(l,`<select id="o_${k}">${a.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`);
+   else if(kind==='area')h+=fld(l,`<textarea id="o_${k}">${esc(v)}</textarea>`);
+   else if(kind==='date')h+=fld(l,inp('o_'+k,v,'date'));
+   else if(kind==='list')h+=fld(l,`<select id="o_${k}">${cfg.todos.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`);
+   else if(kind==='cals'){const all=[...cfg.cals,...gcals()];h+=all.length?`<p>Calendars shown (none ticked shows all)</p>`+all.map(c=>`<label class="ck"><input type="checkbox" data-cal="${c.id}" ${String(v).split(',').includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join(''):'<p>Add calendars in the Calendars or Google section.</p>'}
+   else h+=fld(l,inp('o_'+k,v))}
+  h+=chk('bPanel',b.panel,'Dark box behind it')+`<p>Only show between these times (leave empty to always show)</p><div class="g2">${fld('From',inp('wFrom',b.when.from,'time'))}${fld('To',inp('wTo',b.when.to,'time'))}</div>`}
+ else h+=`<p class="status">${s.blocks.length?'Nothing picked yet.':'This screen has no widgets yet. Add one below.'}</p>`;
+ return h+`<h3 id="addG">Add a widget</h3><p>New widgets go into the first empty space. Move them with the buttons above, or drag them on the screen.</p><div class="cards">${Object.entries(TYPES).map(([k,t])=>`<button type="button" class="card" data-a="addb" data-k="${k}"><b>${t.name}</b><small>${t.d}</small></button>`).join('')}</div>`};
+P.Background=()=>{const s=curScreen(),m=s.bg||'scene',ph=BGPHOTO(m),np=bgPool(s).length;
+ const sub=k=>k==='photos'?data.photos.length+' photos':k==='immich'?(data.im.length?data.im.length+' photos loaded':cfg.immich.url?'Not loaded yet':'Not connected yet'):k==='mix'?(data.photos.length+data.im.length)+' photos':k==='scene'?'A drawn harbour at night':'One colour you choose';
+ return `<h3>Background for ${esc(s.name)}</h3>${screenChips()}<p>Tap one to use it. It shows behind all the widgets on this screen.</p>
+ <div class="cards">${BGS.map(([k,l])=>{const x={...s,bg:k},n=BGPHOTO(k)?pool(k==='photos'?'device':k).length:1;return `<button type="button" class="card ${m===k?'on':''}" data-a="bg" data-k="${k}"><div class="sw" style="${bgStyle(x)}">${n?'':'No photos yet'}</div><b>${l}</b><small>${sub(k)}</small></button>`}).join('')}</div>
+ ${m==='plain'?fld('Colour',`<input id="sCol" type="color" value="${esc(s.bgColor||'#061a1c')}" style="width:120px;height:56px;border:0;background:none">`):''}
+ ${ph?`${np?'':`<p class="status bad">${m==='immich'?'There are no Immich photos yet, so the harbour picture shows until you connect Immich.':'There are no photos yet, so the harbour picture shows until you add some.'}</p><div class="btns"><button class="btn pri" data-a="go" data-k="${m==='immich'?'Immich':'Photos'}">${m==='immich'?'Connect Immich':'Add photos'}</button></div>`}
+ <p>Change the photo every</p><div class="chips">${[[10,'10 seconds'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes'],[3600,'1 hour']].map(([v,l])=>`<button class="btn ${+s.bgSecs===v?'on':''}" data-a="bgs" data-k="${v}">${l}</button>`).join('')}</div>
+ <p>Photo shape</p><div class="chips"><button class="btn ${s.bgFit!=='contain'?'on':''}" data-a="fit" data-k="cover">Fill the screen</button><button class="btn ${s.bgFit==='contain'?'on':''}" data-a="fit" data-k="contain">Show the whole photo</button></div>
+ ${chk('sZoom',s.zoom!==false,'Slow zoom on each photo')}`:''}
+ <div class="btns"><button class="btn" data-a="bgall">Use this background on every screen</button></div>`};
+P.Weather=()=>`<h3>Weather location</h3>${fld('Place name',inp('pName',cfg.place.name))}<div class="g2">${fld('Latitude',inp('pLat',cfg.place.lat,'number','step="0.0001"'))}${fld('Longitude',inp('pLon',cfg.place.lon,'number','step="0.0001"'))}</div>
+ <h3>Tide point</h3><p>Pick a point on open water near you. Tides come from the Open-Meteo marine model, are modelled and are not for navigation.</p>${fld('Name',inp('tName',cfg.tide.name))}<div class="g2">${fld('Latitude',inp('tLat',cfg.tide.lat,'number','step="0.0001"'))}${fld('Longitude',inp('tLon',cfg.tide.lon,'number','step="0.0001"'))}</div>
+ ${data.tideErr&&!data.sampleTide?`<p class="status bad">${esc(data.tideErr)}</p>`:''}
+ <h3>Units and time</h3>${fld('Temperature',`<select id="uT"><option value="c" ${cfg.units==='c'?'selected':''}>Celsius</option><option value="f" ${cfg.units==='f'?'selected':''}>Fahrenheit</option></select>`)}${chk('h24',cfg.h24,'24-hour clock')}
+ <h3>How often to refresh</h3><div class="g2">${fld('Weather, minutes',inp('rW',cfg.refresh.wx,'number','min="5" max="240"'))}${fld('Tides, minutes',inp('rT',cfg.refresh.tide,'number','min="15" max="720"'))}${fld('Calendars, minutes',inp('rC',cfg.refresh.cal,'number','min="1" max="240"'))}</div>
+ <div class="btns"><button class="btn pri" data-a="refresh">Refresh everything now</button></div>
+ <p class="status">${data.sampleWx?'Weather: showing sample data, because this view can’t reach the weather service.':data.wx?'Weather read at '+fmtT(new Date(data.wx._t)):''}</p>
+ <h3>Keep the screen on</h3>${chk('awake',cfg.awake,'Ask the browser to keep the screen awake')}<p>Windows may still sleep. Set Power, Screen and sleep to Never while plugged in.</p>`;
+P.Calendars=()=>`<h3>Calendars</h3><p>Add as many as you like. Paste a calendar's ICS link, or import an .ics file you've downloaded.</p>
+ ${cfg.cals.map((c,i)=>`<div class="item"><input type="color" value="${esc(c.color)}" data-cc="${i}" aria-label="Colour" style="width:44px;height:44px;border:0;background:none"><span class="nm">${esc(c.name)}</span>${chk('con'+i,c.on,'Show').replace('id="con'+i+'"','id="con'+i+'" data-con="'+i+'"')}<button class="btn dan" data-a="delc" data-i="${i}">Remove</button><div class="status ${data.calStatus[c.id]&&!data.calStatus[c.id].ok?'bad':''}" style="flex-basis:100%">${esc(c.url?c.url.replace(/^(https?:\/\/[^/]+).*/,'$1/…'):'Imported file')} · ${esc(data.calStatus[c.id]?data.calStatus[c.id].msg:'Not read yet')}</div></div>`).join('')}
+ <h3>Add a calendar link</h3>${fld('Name',inp('cName','','text','placeholder="Family"'))}${fld('ICS link',inp('cUrl','','url','placeholder="https://…/basic.ics"'))}<div class="btns"><button class="btn pri" data-a="addc">Add link</button></div>
+ <h3>Import a calendar file</h3>${fld('.ics file',`<input id="cFile" type="file" accept=".ics,text/calendar">`)}
+ <p>Google and Outlook links usually can't be read by a page in a browser, because their servers block it. An imported file works but doesn't update by itself.</p>`;
+const gsCode=()=>String.raw`// Bedside dashboard feed. Reads your calendars and unread inbox mail. It changes nothing.
+const KEY = '${cfg.google.key}';
+const DAYS = 14;     // days of events to send
+const MAIL = 10;     // unread messages to send
+
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.key !== KEY) return out({error: 'wrong key'});
+  const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const to = new Date(from.getTime() + DAYS * 864e5), res = {v: 1, at: now.getTime(), cals: [], mail: null};
+  const list = Calendar.CalendarList.list({minAccessRole: 'reader'}).items || [];
+  for (const c of list) {
+    if (c.hidden || c.selected === false) continue;
+    let evs = [];
+    try {
+      evs = (Calendar.Events.list(c.id, {timeMin: from.toISOString(), timeMax: to.toISOString(),
+        singleEvents: true, orderBy: 'startTime', maxResults: 250}).items || [])
+        .filter(x => x.status !== 'cancelled')
+        .map(x => ({t: x.summary || '(No title)', s: x.start.dateTime || x.start.date,
+          e: x.end.dateTime || x.end.date, all: !x.start.dateTime}));
+    } catch (err) {}
+    res.cals.push({id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, events: evs});
+  }
+  const inbox = Gmail.Users.Labels.get('me', 'INBOX');
+  const msgs = Gmail.Users.Messages.list('me', {labelIds: ['INBOX', 'UNREAD'], maxResults: MAIL}).messages || [];
+  res.mail = {unread: inbox.threadsUnread, items: msgs.map(m => {
+    const g = Gmail.Users.Messages.get('me', m.id, {format: 'metadata', metadataHeaders: ['From', 'Subject']});
+    const h = n => ((g.payload.headers || []).find(x => x.name === n) || {}).value || '';
+    return {from: h('From').replace(/\s*<[^>]*>/, '').replace(/"/g, '') || h('From'),
+      subj: h('Subject') || '(No subject)', at: Number(g.internalDate)};
+  })};
+  return out(res);
+}
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}`;
+const gsManifest=()=>JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Pacific/Auckland',runtimeVersion:'V8',exceptionLogging:'STACKDRIVER',
+ oauthScopes:['https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/gmail.readonly'],
+ dependencies:{enabledAdvancedServices:[{userSymbol:'Calendar',serviceId:'calendar',version:'v3'},{userSymbol:'Gmail',serviceId:'gmail',version:'v1'}]},
+ webapp:{executeAs:'USER_DEPLOYING',access:'ANYONE_ANONYMOUS'}},null,2);
+P.Google=()=>{const G=cfg.google,st=data.gStatus;return `<h3>Google Calendar and Gmail</h3>
+ <p>This uses a small script that runs in your own Google account, free. It reads your calendars and unread inbox mail and hands them to this dashboard. It can't send, change or delete anything.</p>
+ ${G.url?`<p class="status ${st&&!st.ok?'bad':''}">${esc(st?st.msg:'Not read yet.')}</p><div class="btns"><button class="btn pri" data-a="gtest">Check now</button><button class="btn dan" data-a="gdel">Disconnect</button></div>`:''}
+ <h3>Set it up once</h3><ol class="steps">
+ <li>On a computer, open script.google.com while signed in to your Gmail, and choose New project.</li>
+ <li>Select all the code there and replace it with Script 1 below.</li>
+ <li>Open Project Settings (the gear) and tick Show "appsscript.json" manifest file. Back in the Editor, open appsscript.json and replace it with Script 2.</li>
+ <li>Press Save, then Deploy, New deployment. Pick Web app. Execute as: Me. Who has access: Anyone. Press Deploy.</li>
+ <li>Google asks you to allow access. It will say Google hasn't verified the app, because it's your own script: choose Advanced, then Go to the project, then Allow.</li>
+ <li>Copy the Web app URL (it ends in /exec) and paste it below.</li></ol>
+ <p>Script 1 holds a private key made for this dashboard. Anyone with both the link and that key could read your upcoming events and unread senders and subjects, so keep them to yourself. To switch it off, archive the deployment in Apps Script.</p>
+ ${fld('Web app URL',inp('gUrl',G.url,'url','placeholder="https://script.google.com/macros/s/…/exec"'))}<div class="btns"><button class="btn pri" data-a="gsave">Connect</button></div>
+ <h3>Script 1: Code.gs</h3><textarea class="code" id="gs1" readonly spellcheck="false">${esc(gsCode())}</textarea><div class="btns"><button class="btn" data-a="gcopy" data-i="1">Copy script 1</button></div>
+ <h3>Script 2: appsscript.json</h3><textarea class="code" id="gs2" readonly spellcheck="false">${esc(gsManifest())}</textarea><div class="btns"><button class="btn" data-a="gcopy" data-i="2">Copy script 2</button></div><p class="status" id="gcStat"></p>
+ <h3>Change the key</h3><p>Makes a new key. You'll need to paste Script 1 again and deploy a new version.</p><div class="btns"><button class="btn dan" data-a="gkey">Make a new key</button></div>`};
+P.Photos=()=>`<h3>Photos on this device</h3><p>Photos are resized and kept in this browser on this device. They're not uploaded anywhere.</p>
+ ${fld('Add photos',`<input id="phFile" type="file" accept="image/*" multiple>`)}${fld('Or add a whole folder, such as Pictures, Family',`<input id="phDir" type="file" webkitdirectory multiple>`)}<p class="status" id="phStat">${data.photos.length} photos${SRV?' on your server':idb?'':' · this view can’t store photos'}</p>
+ <div class="thumbs">${data.photos.map(p=>`<div><img src="${p.url}" alt=""><button data-a="delp" data-id="${esc(p.id)}" aria-label="Remove photo">×</button></div>`).join('')}</div>
+ ${data.photos.length?'<div class="btns"><button class="btn dan" data-a="delall">Remove all photos</button></div>':''}<p>To show them, pick Photos on this device in Background, or add a Photos widget.</p><div class="btns"><button class="btn" data-a="go" data-k="Background">Choose a background</button></div>`;
+const NGX=`# Inside the location block that already passes traffic to Immich
+if ($request_method = OPTIONS) {
+    add_header Access-Control-Allow-Origin "*";
+    add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    add_header Access-Control-Allow-Headers "x-api-key, content-type";
+    add_header Access-Control-Max-Age 86400;
+    return 204;
+}
+add_header Access-Control-Allow-Origin "*" always;`;
+const CADDY=`# Inside your Immich site, above reverse_proxy
+@preflight method OPTIONS
+header Access-Control-Allow-Origin "*"
+header Access-Control-Allow-Methods "GET, POST, OPTIONS"
+header Access-Control-Allow-Headers "x-api-key, content-type"
+respond @preflight 204`;
+const COMPOSE=`  # docker-compose.yml, under services:
+  dashboard-proxy:
+    image: caddy:2
+    restart: always
+    ports:
+      - "2284:2284"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - immich-server`;
+const CADDY2=`# Caddyfile, next to docker-compose.yml
+:2284 {
+	@preflight method OPTIONS
+	header Access-Control-Allow-Origin "*"
+	header Access-Control-Allow-Methods "GET, POST, OPTIONS"
+	header Access-Control-Allow-Headers "x-api-key, content-type"
+	respond @preflight 204
+	reverse_proxy immich-server:2283
+}`;
+P.Immich=()=>{const I=cfg.immich,k=IMK.get(),st=data.imStatus,al=data.imAlbums,on=!!(I.url&&k);return `<h3>Photos from your Immich server</h3>
+ <p>The dashboard can show photos straight from your own Immich server. It reads them with an API key. ${SRV?'The key is kept on your dashboard server, and browsers never see it.':'The key stays in this browser on this device, and it’s left out when you copy your settings.'}</p>
+ <p class="status ${st?(st.ok?'good':'bad'):''}" id="imStat">${esc(st?st.msg:on?'Not checked yet.':'Not connected.')}</p>
+ ${fld('Immich address',inp('imUrl',I.url,'url','placeholder="http://192.168.1.20:2284" autocomplete="off"'))}
+ ${fld(k?'API key: one is saved on this device. Paste a new one only to replace it.':'API key',inp('imKey','','password','placeholder="'+(k?'Saved':'Paste the key from Immich')+'" autocomplete="off" spellcheck="false"'))}
+ <div class="btns"><button class="btn pri" data-a="imgo">${on?'Save and check':'Connect'}</button>${on?'<button class="btn" data-a="imrel">Load new photos now</button><button class="btn dan" data-a="imforget">Forget the key</button>':''}</div>
+ ${on?`<h3>Which photos</h3>${fld('Show',`<select id="imFrom"><option value="random" ${I.from==='random'?'selected':''}>A random mix from the whole library</option><option value="fav" ${I.from==='fav'?'selected':''}>Favourites</option>${al?al.map(a=>`<option value="a:${esc(a.id)}" ${I.from==='album'&&I.album===a.id?'selected':''}>Album: ${esc(a.name)} (${a.n})</option>`).join(''):I.from==='album'?`<option value="a:${esc(I.album)}" selected>Album: ${esc(I.albumName)}</option>`:''}</select>`)}
+ ${al?'':`<p class="status ${data.imAlbErr?'bad':''}">${esc(data.imAlbErr||'Your albums show in this list once Immich answers.')}</p>`}
+ <div class="g2">${fld('Photos to keep ready',inp('imN',I.count,'number','min="5" max="200"'))}${fld('New photos every, minutes',inp('imR',I.refresh,'number','min="10" max="1440"'))}</div>
+ <div class="btns"><button class="btn" data-a="bg" data-k="immich">Use Immich as the background on ${esc(curScreen().name)}</button></div>`:''}
+ ${SRV?`<h3>Set up (once)</h3><ol class="steps"><li><b>Make an API key.</b> In Immich, open your profile picture, then Account Settings, API Keys, New API Key. Name it Dashboard. If Immich lets you pick permissions, tick only asset.read, asset.view, album.read and search.read, so the dashboard can see photos and album names and can’t change or delete anything.</li><li><b>Connect.</b> Paste the address and key above. Use an address that works from the dashboard server: its home network address, or http://immich-server:2283 if you put both on the same Docker network. Nothing needs changing in Immich, because the server reads the photos, not the browser.</li></ol>`:`<h3>Set up on your server (once)</h3>
+ <ol class="steps">
+ <li><b>Make an API key.</b> In Immich, open your profile picture, then Account Settings, API Keys, New API Key. Name it Dashboard. If Immich lets you pick permissions, tick only asset.read, asset.view, album.read and search.read. With those the dashboard can see your photos, their details (such as dates and places) and your album names, and it can't change or delete anything. Older Immich versions don't offer the choice, and their keys can do everything your account can.</li>
+ <li><b>Let the dashboard read from Immich.</b> A browser only lets a page read another server's data when that server allows it. As far as I can find, Immich doesn't allow it on its own, so it needs the extra lines below. The easiest way is the small add-on server in option A, which leaves your current setup alone.</li>
+ <li><b>Use an address this page can reach.</b> Open the downloaded dashboard file on the Surface, on your home network, and use your server's home address. A page on an https address, such as GitHub Pages or this preview, can only reach Immich if Immich also has an https address.</li>
+ <li><b>Connect.</b> Paste the address and key above and tap Connect. If Edge or Chrome asks whether this page may look for devices on your local network, choose Allow.</li></ol>
+ <p><b>Option A: a small add-on next to Immich.</b> Add this service to Immich's docker-compose.yml, save the Caddyfile beside it, and run docker compose up -d. Then use your server's address with port 2284 above, like http://192.168.1.20:2284. If your Immich service has another name, change immich-server in both.</p><pre class="code">${esc(COMPOSE)}</pre><pre class="code">${esc(CADDY2)}</pre>
+ <p><b>Option B: nginx you already run.</b></p><pre class="code">${esc(NGX)}</pre>
+ <p><b>Option C: Caddy you already run.</b></p><pre class="code">${esc(CADDY)}</pre>
+ <p>These lines let pages in a browser ask Immich for data, but Immich still answers only to a valid API key, so nothing can be read without one. I couldn't test them against a real server, so check them against your own setup.</p>`}`};
+P.Lists=()=>`<h3>Lists</h3><p>Add a To-do list widget to show a list on a screen. Tick items on the screen or here.</p>${cfg.todos.map((l,li)=>`<h3>${esc(l.name)}</h3>${l.items.map((it,i)=>`<div class="item"><label class="ck" style="flex:1"><input type="checkbox" data-td="${li}:${i}" ${it.d?'checked':''}> ${esc(it.t)}</label><button class="btn dan" data-a="deli" data-i="${li}:${i}">Remove</button></div>`).join('')}
+ <div class="row" style="margin:8px 0">${inp('ti'+li,'','text','placeholder="New item" data-ti="'+li+'" style="min-height:50px;font-size:17px;padding:8px 14px;border-radius:14px;border:1px solid #24494c;background:#061a1c;flex:1"')}<button class="btn pri" data-a="addi" data-i="${li}">Add</button></div><div class="btns"><button class="btn" data-a="clr" data-i="${li}">Clear done</button><button class="btn dan" data-a="dell" data-i="${li}">Delete list</button></div>`).join('')}
+ <h3>New list</h3><div class="row">${inp('nl','','text','placeholder="Shopping" style="min-height:50px;font-size:17px;padding:8px 14px;border-radius:14px;border:1px solid #24494c;background:#061a1c;flex:1"')}<button class="btn pri" data-a="addl">Add list</button></div>`;
+P.Night=()=>`<h3>Night dimming</h3><p>Good for a bedroom or a hallway. Turn it off for a kitchen.</p>${chk('nOn',cfg.night.on,'Dim the screen at night')}${cfg.night.on?`<div class="g2">${fld('From',inp('nFrom',cfg.night.from,'time'))}${fld('To',inp('nTo',cfg.night.to,'time'))}</div>
+ ${fld('How dark ('+Math.round(cfg.night.level*100)+'%)',`<input id="nLv" type="range" min="0.1" max="0.9" step="0.05" value="${cfg.night.level}">`)}${chk('nWarm',cfg.night.warm,'Warm colours at night')}<p>Tap the screen at night to brighten it for 30 seconds.</p>`:''}`;
+P.Spotify=()=>{const id=SPK.get('id'),pl=spPlace(),t=spText(),red=spRedirect();return `<h3>Spotify</h3>
+ <p>Add a Now playing widget to a screen and you can see what's playing and play, pause, skip or change the volume on your phone, computer or speakers. It can also try to make this screen a Spotify speaker of its own. It needs Spotify Premium and your own free Spotify developer app. Your sign-in stays in this browser on this device and is left out when you copy your settings.</p>
+ <p class="status ${t[1]}" id="spStat">${esc(t[0])}</p>
+ ${pl==='ok'?'':SRV?`<p class="status bad">Spotify only signs in to pages on an https address. Give the dashboard one with a reverse proxy, as the README on your server setup explains, and open it on the Surface from that address. Then come back here.</p>`:`<p class="status bad">Open this page from its https address first, such as your GitHub Pages address from Advanced, Run it from a web address. Then come back here. Spotify only signs in to pages on https.</p>`}
+ <h3>Make your Spotify app (once)</h3>
+ <ol class="steps"><li>Open developer.spotify.com/dashboard and log in with your Spotify account.</li>
+ <li>Choose Create app. Any name works, like Home dashboard.</li>
+ <li>Under Redirect URIs, paste this exact address and choose Add:<pre class="code" style="min-height:0">${esc(red)}</pre>${pl==='ok'?'':'This is the address of the page as it’s open now, which Spotify won’t accept. Use the one shown here once you open the page from https.'}</li>
+ <li>Under the APIs you plan to use, tick Web API and Web Playback SDK. Accepting Spotify's developer terms there is your step. Then Save.</li>
+ <li>If Spotify later says your account isn't registered, open the app's Settings, User Management, and add your name and Spotify email.</li>
+ <li>In the app's Settings, copy the Client ID and paste it below.</li></ol>
+ <div class="btns"><button class="btn" data-a="spcopy">Copy the redirect address</button></div>
+ <h3>Sign in</h3>
+ ${fld('Client ID',inp('spId',id,'text','placeholder="32 letters and numbers" autocomplete="off" spellcheck="false"'))}
+ <div class="btns"><button class="btn pri" data-a="spgo" ${pl==='ok'?'':'disabled'}>${spTok()?'Sign in again':'Save and sign in to Spotify'}</button>${spTok()?'<button class="btn" data-a="spchk">Check now</button><button class="btn dan" data-a="spout">Sign out</button>':''}</div>
+ <p>Spotify asks you to sign in again every six months.</p>
+ <h3>This screen as a speaker</h3>
+ <label class="f"><span><input type="checkbox" id="spSpk" ${cfg.sp.speaker?'checked':''}> Make this screen a Spotify speaker you can pick from your phone</span></label>
+ ${fld('Speaker name',inp('spName',cfg.sp.name||'Home dashboard','text','maxlength="40"'))}
+ <p class="status" id="spSdkStat">${esc(cfg.sp.speaker?SPST.sdkMsg||'Starts after you sign in.':'Turned off.')}</p>
+ <p>Spotify changed its rules for personal developer apps in 2026, and some people report that this speaker part no longer connects. If that happens here, the widget still controls Spotify on your phone, computer and other speakers.</p>`};
+P.Advanced=()=>`${SRV?`<h3>Your home server</h3><p>This dashboard runs on your server. Settings and photos are kept there, so every device shows the same screens. Open ${esc(location.origin)}/ on the Surface, and ${esc(location.origin)}/admin on your phone or laptop to change things. Changes show on the Surface within a few seconds.</p><div class="btns"><button class="btn" data-a="lock">Lock Admin on this device</button></div>`:''}<h3>Get this page for the Surface</h3><p>Live weather, tides, calendars and Immich need the page to run on its own. Download it, then open the file in Edge or Chrome and press F11.</p><div class="btns"><button class="btn pri" data-a="dl" id="dlBtn" hidden>Download the dashboard file</button></div><p class="status" id="dlStat"></p>
+ <h3>Back up settings</h3><p>Copies screens, widgets, calendars, lists and styles. Photos, the Immich key and your Spotify sign-in aren't included.</p><div class="btns"><button class="btn" data-a="copy">Copy settings</button></div>
+ ${fld('Paste settings to restore',`<textarea id="imp" placeholder='{"v":1,…}'></textarea>`)}<div class="btns"><button class="btn" data-a="imp">Restore</button><button class="btn dan" data-a="reset">Start over with defaults</button></div><p class="status" id="bkStat"></p>
+ <h3>Run it from a web address (optional)</h3><p>YouTube videos usually refuse to play in a page opened from a file. Putting the page on free GitHub Pages fixes that. The file holds none of your settings or photos, so it's safe to put there. Immich then needs an https address, as the Immich section explains.</p>
+ <ol class="steps"><li>On github.com, choose New repository, name it dashboard, set it to Public, and create it.</li><li>Choose Add file, Upload files, add home-dashboard.html and commit.</li><li>Open Settings, Pages. Under Branch pick main and / (root), then Save.</li><li>After a minute or two, open yourname.github.io/dashboard/home-dashboard.html on the Surface, with your GitHub name in place of yourname.</li></ol>
+ <p>Settings and photos belong to each address, so use Copy settings here and Restore there, and add the photos again.</p>
+ <h3>Custom CSS</h3><p>Your own styles apply on top. Changes show straight away.</p>${fld('CSS',`<textarea id="css" spellcheck="false" placeholder=":root{--acc:#7fd1ff}\n.clock .t{font-weight:400}">${esc(cfg.css)}</textarea>`)}
+ <p>Handy names: --bg background, --ink text, --soft quiet text, --card panels, --acc accent, --sea water and rain, --hi sun. Widgets have classes like .t-clock and .t-weather.</p>`;
+function renderPanel(){renderTabs();$('#pSub').textContent='Editing '+curScreen().name;const y=tab===lastTab?pb.scrollTop:0;$('#pbody').innerHTML=P[tab]();pb.scrollTop=y;lastTab=tab;if(tab==='Advanced')setupDl()}
+const pb=$('#pbody');
+const num=(v,a,z,d)=>{v=+v;return isNaN(v)?d:Math.max(a,Math.min(z,v))};
+pb.addEventListener('change',async e=>{const t=e.target,id=t.id,s=curScreen(),b=s.blocks.find(x=>x.id===sel);let re=false,rp=false;
+ if(id==='spSpk'){cfg.sp.speaker=t.checked;save();if(t.checked)spSdk();else spStopSdk();spStatusLine();return}
+ if(id==='spName'){cfg.sp.name=t.value.trim().slice(0,40)||'Home dashboard';save();if(SPST.sdk){spStopSdk();spSdk()}return}
+ if(id==='spId'){return}
+ if(id==='sName'){s.name=t.value.trim()||'Screen';rp=true;if(s.id===shown)$('#sname').textContent=s.name}
+ else if(id==='sLoop')s.loop=t.checked;else if(id==='sZoom')s.zoom=t.checked,re=true;else if(id==='sCol')s.bgColor=t.value,re=true;
+ else if(id==='sSch')s.sched.on=t.checked,re=true,rp=true;else if(id==='sFrom')s.sched.from=t.value,re=true;else if(id==='sTo')s.sched.to=t.value,re=true;
+ else if(t.dataset.day==='s')s.sched.days=$$('[data-day=s]',pb).filter(x=>x.checked).map(x=>+x.value),re=true;
+ else if(id==='lOn')cfg.loop.on=t.checked,loopAt=Date.now(),re=true,rp=true;else if(id==='lSecs')cfg.loop.secs=num(t.value,5,86400,60);
+ else if(b&&id.startsWith('o_')){const k=id.slice(2),f=(FIELDS[b.type]||[]).find(x=>x[0]===k);b.opts[k]=t.type==='checkbox'?t.checked:f&&f[2]==='num'?num(t.value,f[3],f[4],TYPES[b.type].opts[k]):t.value;re=true;if(f&&f[2]==='select')rp=true}
+ else if(b&&t.dataset.cal){b.opts.cals=$$('[data-cal]',pb).filter(x=>x.checked).map(x=>x.dataset.cal).join(',');re=true}
+ else if(b&&id==='bPanel')b.panel=t.checked,re=true;
+ else if(b&&id==='wFrom')b.when.from=t.value,re=true;else if(b&&id==='wTo')b.when.to=t.value,re=true;
+ else if(id==='pName')cfg.place.name=t.value,paint(['weather','hourly']);
+ else if(id==='pLat'||id==='pLon'){cfg.place[id==='pLat'?'lat':'lon']=num(t.value,-180,180,0);save();loadWx()}
+ else if(id==='tName')cfg.tide.name=t.value,paint(['tides']);
+ else if(id==='tLat'||id==='tLon'){cfg.tide[id==='tLat'?'lat':'lon']=num(t.value,-180,180,0);save();loadTide()}
+ else if(id==='uT')cfg.units=t.value,re=true;else if(id==='h24')cfg.h24=t.checked,re=true;
+ else if(id==='rW')cfg.refresh.wx=num(t.value,5,240,15),timers();else if(id==='rT')cfg.refresh.tide=num(t.value,15,720,60),timers();else if(id==='rC')cfg.refresh.cal=num(t.value,1,240,5),timers();
+ else if(id==='awake')cfg.awake=t.checked,wake();
+ else if(t.dataset.cc)cfg.cals[+t.dataset.cc].color=t.value,re=true;
+ else if(t.dataset.con)cfg.cals[+t.dataset.con].on=t.checked,save(),loadCals();
+ else if(id==='cFile'&&t.files[0]){const f=t.files[0],txt=await f.text();if(!/BEGIN:VCALENDAR/.test(txt)){alertP('That file isn’t a calendar file.');return}cfg.cals.push({id:uid(),name:f.name.replace(/\.ics$/i,''),url:'',text:txt,color:pickColor(),on:true});if(!save())alertP('This browser couldn’t store that file. It may be too large.');loadCals();rp=true}
+ else if(t.dataset.td){const [l,i]=t.dataset.td.split(':').map(Number);cfg.todos[l].items[i].d=t.checked;re=true}
+ else if(id==='nOn')cfg.night.on=t.checked,night(),rp=true;else if(id==='nFrom')cfg.night.from=t.value,night();else if(id==='nTo')cfg.night.to=t.value,night();else if(id==='nWarm')cfg.night.warm=t.checked,night();
+ else if(id==='imFrom'){const v=t.value;if(v.startsWith('a:')){const al=(data.imAlbums||[]).find(a=>a.id===v.slice(2));cfg.immich.from='album';cfg.immich.album=v.slice(2);cfg.immich.albumName=al?al.name:cfg.immich.albumName}else{cfg.immich.from=v;cfg.immich.album=''}save();loadImmich(true);return}
+ else if(id==='imN'){cfg.immich.count=num(t.value,5,200,40)}else if(id==='imR'){cfg.immich.refresh=num(t.value,10,1440,60);timers()}
+ else if(id==='phFile'||id==='phDir'){const st=$('#phStat'),fs=[...t.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));let n=0;for(const f of fs){st.textContent=`Adding photo ${++n} of ${fs.length}…`;const blob=await shrink(f);if(blob){if(SRV){const r=await srv('/api/photos',{method:'PUT',body:blob,headers:{'Content-Type':'image/jpeg','x-name':encodeURIComponent(f.name.slice(0,80))}});if(!r.ok){st.textContent='The server didn’t take that photo (error '+r.status+').';break}}else await dbPut({id:uid(),name:f.name,blob})}}await loadPhotos();rp=true}
+ save();if(re)renderStage(true);if(rp)renderPanel();
+});
+pb.addEventListener('input',e=>{const t=e.target;if(t.id==='css'){cfg.css=t.value;applyCss();save()}else if(t.id==='nLv'){cfg.night.level=+t.value;save();const was=wakeUntil;wakeUntil=0;$('#dim').style.opacity=cfg.night.level;clearTimeout(pb._lv);pb._lv=setTimeout(()=>{wakeUntil=was;night()},1500)}});
+pb.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ti!=null){e.preventDefault();addItem(+e.target.dataset.ti)}});
+function addItem(li){const el=$('#ti'+li),v=el&&el.value.trim();if(!v)return;cfg.todos[li].items.push({t:v,d:false});save();paint(['todo']);renderPanel();const n=$('#ti'+li);n&&n.focus()}
+const COLORS=['#5fc4b4','#ff8766','#f4d58d','#8fb6ff','#e39ae0','#9be38f'];const pickColor=()=>COLORS[cfg.cals.length%COLORS.length];
+function alertP(m){const s=document.createElement('p');s.className='status bad';s.textContent=m;pb.prepend(s);pb.scrollTop=0;setTimeout(()=>s.remove(),7000)}
+pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,i=+t.dataset.i,s=curScreen();
+ if(a==='spot'){applySpot(t.dataset.k);toast('Set up for the '+SPOTS[t.dataset.k][0].toLowerCase()+'. Showing '+curScreen().name+'.')}
+ else if(a==='go'){if(!adm)adm=activeScreen().id;tab=t.dataset.k;renderPanel();maybeAlbums();return}
+ else if(a==='editon'){adm=s.id;if(s.id!==shown)showScreen(s);$('#panel').classList.remove('open');if(!editing)setEdit(true);else renderStage(true);return}
+ else if(a==='adm'){adm=t.dataset.id;sel=null;if(t.dataset.go)tab=t.dataset.go}
+ else if(a==='show'){const x=cfg.screens[i];adm=x.id;showScreen(x);toast('Showing '+x.name+'.')}
+ else if(a==='up'&&i>0){const x=cfg.screens.splice(i,1)[0];cfg.screens.splice(i-1,0,x)}
+ else if(a==='dup'){const c=JSON.parse(JSON.stringify(cfg.screens[i]));c.id=uid();c.name+=' copy';c.blocks.forEach(b=>b.id=uid());c.sched.on=false;cfg.screens.splice(i+1,0,c);adm=c.id}
+ else if(a==='del'){if(cfg.screens.length<2){alertP('Keep at least one screen.');return}const gone=cfg.screens.splice(i,1)[0],wasCur=cfg.current===gone.id;if(wasCur)cfg.current=cfg.screens[0].id;if(adm===gone.id)adm=cfg.current;save();renderStage(true);renderPanel();
+  toast(gone.name+' deleted.',()=>{cfg.screens.splice(i,0,gone);if(wasCur)cfg.current=gone.id;save();renderStage(true);softRender()});return}
+ else if(a==='add'){const sc=linkLists(newScreen(t.dataset.k));cfg.screens.push(sc);cfg.current=sc.id;adm=sc.id;manual={id:sc.id,until:Date.now()+10*6e4};renderStage(true);toast(sc.name+' added and showing.')}
+ else if(a==='pick'){sel=t.dataset.id;save();renderPanel();const h=$$('#pbody h3')[1];h&&h.scrollIntoView({behavior:'smooth',block:'start'});return}
+ else if(a==='unsel')sel=null;
+ else if(a==='mv'){const b=s.blocks.find(x=>x.id===sel);if(b){const k=t.dataset.k,d=+t.dataset.d;if(k==='x')b.x=Math.max(1,Math.min(13-b.w,b.x+d));else if(k==='y')b.y=Math.max(1,Math.min(9-b.h,b.y+d));else if(k==='w')b.w=Math.max(1,Math.min(13-b.x,b.w+d));else b.h=Math.max(1,Math.min(9-b.y,b.h+d));renderStage(true)}}
+ else if(a==='addb'){const k=t.dataset.k,sz=k==='photos'||k==='media'||k==='calendar'?[4,4]:k==='date'?[4,1]:[4,3],sp=freeSpot(s,sz[0],sz[1]),nb=B(k,sp.x,sp.y,sp.w,sp.h);if(k==='todo')nb.opts.list=(cfg.todos[0]||{}).id||'';s.blocks.push(nb);sel=nb.id;save();renderStage(true);renderPanel();toast(TYPES[k].name+' added to '+s.name+'.');pb.scrollTop=0;return}
+ else if(a==='dupb'){const b=s.blocks.find(x=>x.id===sel);if(b){const c=JSON.parse(JSON.stringify(b));c.id=uid();Object.assign(c,freeSpot(s,b.w,b.h));s.blocks.push(c);sel=c.id;renderStage(true)}}
+ else if(a==='delb'){removeBlock(s,sel);return}
+ else if(a==='bg'){s.bg=t.dataset.k;bgKey='';save();renderStage(true);if(tab!=='Background'){toast('Background for '+s.name+' set to '+(BGS.find(x=>x[0]===s.bg)||['',''])[1]+'.')}}
+ else if(a==='bgs'){s.bgSecs=+t.dataset.k;renderStage(true)}
+ else if(a==='fit'){s.bgFit=t.dataset.k;renderStage(true)}
+ else if(a==='bgall'){for(const x of cfg.screens){x.bg=s.bg;x.bgColor=s.bgColor;x.bgSecs=s.bgSecs;x.bgFit=s.bgFit;x.zoom=s.zoom}bgKey='';renderStage(true);toast('Every screen now uses this background.')}
+ else if(a==='imgo'){const u=$('#imUrl').value.trim().replace(/\/+$/,''),k=$('#imKey').value.trim();if(!/^https?:\/\/[^\s/]+/i.test(u)){alertP('Type the address you open Immich at, starting with http:// or https://');return}
+  cfg.immich.url=u;if(k)await IMK.set(k);save();if(SRV){clearTimeout(srvT);await srvPush()}if(!IMK.get()){alertP('Paste the API key too.');renderPanel();return}data.imAlbums=null;data.imAlbErr='';renderPanel();refreshAlbums();await loadImmich(true);return}
+ else if(a==='imrel'){loadImmich(true);return}
+ else if(a==='spcopy'){try{await navigator.clipboard.writeText(spRedirect());toast('Redirect address copied.')}catch(err){toast('Copying isn’t allowed here. Select the address and copy it.')}return}
+ else if(a==='spgo'){const v=$('#spId').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){toast('That doesn’t look like a Client ID. It’s 32 letters and numbers.');return}if(v!==SPK.get('id')){SPK.set('tok','');spStopSdk()}SPK.set('id',v);SPST.err='';await spLogin();return}
+ else if(a==='spchk'){await spPoll(true);spStatusLine();return}
+ else if(a==='spout'){SPK.set('tok','');spStopSdk();SPST.pl=null;SPST.err='';renderPanel();paint(['spotify']);toast('Signed out of Spotify on this device.');return}
+ else if(a==='lock'){try{await srv('/api/logout',{method:'POST'})}catch(err){}SRV.auth=false;closePanel();toast('Admin is locked on this device.');return}
+ else if(a==='imforget'){await IMK.set('');data.imAlbums=null;data.imStatus=null;await loadImmich();toast(SRV?'The Immich key is removed from your server.':'The Immich key is removed from this device.')}
+ else if(a==='gsave'){const u=$('#gUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)){alertP('Paste the Web app URL from Apps Script. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}cfg.google.url=u;save();data.gStatus={ok:true,msg:'Connecting…'};renderPanel();await loadGoogle();return}
+ else if(a==='gtest'){data.gStatus={ok:true,msg:'Checking…'};renderPanel();await loadGoogle();return}
+ else if(a==='gdel'){cfg.google.url='';data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','mail'])}
+ else if(a==='gkey'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again for a new key';return}cfg.google.key=rkey()}
+ else if(a==='gcopy'){const ta=$('#gs'+i);try{await navigator.clipboard.writeText(ta.value);$('#gcStat').textContent='Script '+i+' copied.'}catch(err){ta.focus();ta.select();$('#gcStat').textContent='Copying isn’t allowed here. The script is selected, so press Ctrl+C.'}return}
+ else if(a==='refresh'){loadWx();loadTide();loadCals();loadPhotos();loadImmich(true);renderStage(true)}
+ else if(a==='addc'){const u=$('#cUrl').value.trim(),n=$('#cName').value.trim()||'Calendar';if(!/^(https?|webcal):\/\//i.test(u)){alertP('Paste a link that starts with https:// or webcal://');return}cfg.cals.push({id:uid(),name:n,url:u,text:'',color:pickColor(),on:true});save();loadCals()}
+ else if(a==='delc'){const c=cfg.cals.splice(i,1)[0];delete data.cal[c.id];paint(['calendar'])}
+ else if(a==='delp'){if(SRV)await srv('/api/photos/'+encodeURIComponent(t.dataset.id),{method:'DELETE'});else await dbDel(t.dataset.id);await loadPhotos()}
+ else if(a==='delall'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to remove all';return}for(const p of data.photos)await dbDel(p.id);await loadPhotos()}
+ else if(a==='addi'){addItem(i);return}
+ else if(a==='deli'){const [l,k]=t.dataset.i.split(':').map(Number);cfg.todos[l].items.splice(k,1);paint(['todo'])}
+ else if(a==='clr'){cfg.todos[i].items=cfg.todos[i].items.filter(x=>!x.d);paint(['todo'])}
+ else if(a==='dell'){if(cfg.todos.length<2){alertP('Keep at least one list.');return}cfg.todos.splice(i,1);renderStage(true)}
+ else if(a==='addl'){const v=$('#nl').value.trim();if(!v)return;cfg.todos.push({id:uid(),name:v,items:[]})}
+ else if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(cfg));$('#bkStat').textContent='Settings copied.'}catch(err){$('#imp').value=JSON.stringify(cfg);$('#bkStat').textContent='Copying isn’t allowed here, so the settings are in the box above. Select and copy them.'}return}
+ else if(a==='imp'){try{const j=JSON.parse($('#imp').value);if(!j.screens||!j.place)throw 0;cfg={...defaults(),...j};save();shown=null;adm=null;renderStage(true);loadWx();loadTide();loadCals();applyCss();$('#bkStat').textContent='Settings restored.'}catch(err){$('#bkStat').textContent='That doesn’t look like saved settings.'}return}
+ else if(a==='reset'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to reset';return}cfg=defaults();save();shown=null;adm=null;renderStage(true);loadWx();loadTide();loadCals();applyCss()}
+ else if(a==='dl'){dlSave();return}
+ save();renderPanel();
+});
+
+/* first-run choice */
+function welcome(){const w=$('#welcome');w.innerHTML=`<div class="wbox"><h2>Where will this screen live?</h2><p>Pick one and the dashboard sets itself up for that spot. You can change everything later in Admin.</p><div class="cards">${Object.entries(SPOTS).map(([k,[n,d]])=>`<button type="button" class="card" data-k="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="btns"><button type="button" class="btn" data-k="">Choose later</button></div></div>`;w.hidden=false;
+ w.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k)applySpot(b.dataset.k);else{cfg.spot='later';save()}w.hidden=true;flashBar()}}
+
+/* download via the host's downloads capability when this runs as a claude.ai page */
+let dlNs=null;
+async function setupDl(){const btn=$('#dlBtn'),st=$('#dlStat');if(!btn)return;
+ if(SRV){st.innerHTML='Your server also offers the plain single file, without your settings: <a href="/download" download>download it</a>.';return}
+ if(location.protocol==='file:'){st.textContent='You’re already running the downloaded file.';return}
+ if(!window.claude||!window.claude.use){st.textContent='Save this page with Ctrl+S to keep a copy.';return}
+ st.textContent='Checking…';try{dlNs=await window.claude.use('downloads')}catch(e){dlNs=null}
+ const b2=$('#dlBtn'),s2=$('#dlStat');if(!b2)return;if(dlNs&&SRC){b2.hidden=false;s2.textContent=''}else s2.textContent='Downloading isn’t available in this view. The file is also attached in the chat.'}
+async function dlSave(){const st=$('#dlStat');try{await dlNs.save({filename:'home-dashboard.html',data:new Blob([SRC],{type:'text/html'})});st.textContent='Saved. Copy it to the Surface and open it in Edge or Chrome.'}catch(e){st.textContent='The download didn’t go through. The file is also attached in the chat.'}}
+
+/* custom css */
+const userCss=document.createElement('style');userCss.id='userCss';document.head.appendChild(userCss);
+function applyCss(){userCss.textContent=cfg.css||''}
+
+/* keep awake */
+let lock=null;
+async function wake(){try{if(cfg.awake&&navigator.wakeLock&&document.visibilityState==='visible'){if(!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}else if(!cfg.awake&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityState==='visible'){loadWx();loadTide();loadCals();loadImmich();spPoll(true)}});
+
+/* ---------- home server sync ---------- */
+let srvT=0,srvBusy=false,srvAgain=false;
+function srvSave(){if(!SRV.auth)return;clearTimeout(srvT);srvT=setTimeout(srvPush,600)}
+async function srvPush(){if(srvBusy){srvAgain=true;return}srvBusy=true;
+ try{const r=await srv('/api/config',{method:'PUT',json:{v:SRV.v||0,cfg}});
+  if(r.ok){const j=await r.json();SRV.v=j.v}
+  else if(r.status===409){const j=await r.json();if(j.cfg&&Array.isArray(j.cfg.todos))for(const L of cfg.todos){const R=j.cfg.todos.find(x=>x.id===L.id);if(R)for(const it of L.items){const m=R.items.find(x=>x.t===it.t);if(m)it.d=m.d}}SRV.v=j.v;LS.set('bd.cfg.v1',cfg);paint(['todo']);srvAgain=true}
+  else if(r.status!==401)toast('The server didn’t save that change (error '+r.status+').')}
+ catch(e){toast('Can’t reach the dashboard server. The change is only on this device for now.')}
+ finally{srvBusy=false;if(srvAgain){srvAgain=false;srvPush()}}}
+function applyRemote(c,v){if(!c||!Array.isArray(c.screens)||!c.screens.length)return;const im=JSON.stringify(cfg.immich),ca=JSON.stringify(cfg.cals)+JSON.stringify(cfg.google);
+ SRV.v=v;cfg=migrate(c);cfg_lists=()=>cfg.todos;LS.set('bd.cfg.v1',cfg);
+ if(!cfg.screens.some(x=>x.id===shown))manual=null;
+ applyCss();renderStage(true);timers();night();
+ if(JSON.stringify(cfg.immich)!==im)loadImmich(true);if(JSON.stringify(cfg.cals)+JSON.stringify(cfg.google)!==ca)loadCals();
+ if($('#panel').classList.contains('open')){if(!cfg.screens.some(x=>x.id===adm))adm=cfg.screens[0].id;softRender()}}
+async function srvPull(){try{const r=await srv('/api/config');if(!r.ok)return;const j=await r.json();SRV.auth=!!j.auth;if(j.has)SRV.has=j.has;if(j.cfg&&j.v!==SRV.v)applyRemote(j.cfg,j.v)}catch(e){}}
+function srvListen(){if(!window.EventSource)return;const es=new EventSource('/api/events');
+ es.onmessage=ev=>{let j;try{j=JSON.parse(ev.data)}catch(e){return}if(j.v&&j.v!==SRV.v)srvPull();if(j.photos)loadPhotos();if(j.immich!==undefined){SRV.has.immich=!!j.immich;loadImmich(true)}}}
+function needPin(then){if(!SRV||SRV.auth)return false;showPin(then);return true}
+function showPin(then,msg){const w=$('#welcome');w.innerHTML=`<div class="wbox" style="max-width:420px"><h2>Admin PIN</h2><p>${esc(msg||'Enter the PIN set on your dashboard server to change settings from this device.')}</p><form id="pinF"><input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Admin PIN" style="width:100%;font-size:24px;padding:12px;border-radius:12px;border:1px solid #24494c;background:#061a1c;color:#eaf2ee"><div class="btns" style="margin-top:12px"><button class="btn pri">Unlock</button><button type="button" class="btn" id="pinX">Cancel</button></div><p class="status bad" id="pinSt"></p></form></div>`;w.hidden=false;
+ const inp=$('#pinIn');setTimeout(()=>inp.focus(),50);$('#pinX').onclick=()=>{w.hidden=true};
+ $('#pinF').onsubmit=async ev=>{ev.preventDefault();const st=$('#pinSt');st.textContent='Checking…';
+  try{const r=await srv('/api/login',{method:'POST',json:{pin:inp.value}});
+   if(r.status===429){st.textContent='Too many tries. Wait a few minutes and try again.';return}
+   if(r.status===503){st.textContent='The server has no PIN yet. Set ADMIN_PIN for it, as the README explains.';return}
+   if(!r.ok){st.textContent='That PIN isn’t right.';inp.value='';inp.focus();return}
+   SRV.auth=true;w.hidden=true;const had=!!SRV.v;await srvPull();if(!had){clearTimeout(srvT);await srvPush()}if(then)then()}
+  catch(e){st.textContent='Can’t reach the dashboard server.'}}}
+
+/* refresh timers */
+let tm=[];
+function timers(){tm.forEach(clearInterval);tm=[setInterval(loadWx,Math.max(5,cfg.refresh.wx)*6e4),setInterval(loadTide,Math.max(15,cfg.refresh.tide)*6e4),setInterval(loadCals,Math.max(1,cfg.refresh.cal)*6e4),setInterval(()=>loadImmich(true),Math.max(10,+cfg.immich.refresh||60)*6e4)]}
+
+/* start */
+if(data.wx&&data.wx._t&&Date.now()-data.wx._t>12*36e5)data.wx=null;
+applyCss();renderStage(true);night();setInterval(tick,1000);timers();wake();
+loadWx();loadTide();loadCals();openDB().then(loadPhotos);loadImmich(true);
+setInterval(()=>spPoll(),5000);
+spReturn().then(back=>{if(back){if(!FRESH&&cfg.spot&&(!SRV||SRV.auth))openPanel('Spotify');paint(['spotify'])}else{spPoll(true);spSdk()}});
+if(SRV){srvListen();setInterval(srvPull,60000);if(SRV.auth)srvPull()}
+if(FRESH||!cfg.spot){if(SRV&&!SRV.auth)showPin(welcome,'This dashboard isn’t set up yet. Enter the Admin PIN to set it up.');else welcome()}
+else if(SRV&&SRV.admin)openPanel('Start');
+}
+</script>
+</body>
+</html>

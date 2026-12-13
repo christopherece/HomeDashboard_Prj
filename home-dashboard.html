@@ -1322,7 +1322,12 @@ P.Google=()=>{if(!cfg.google.key){cfg.google.key=rkey();save()}const G=cfg.googl
  <h3>Script 1: Code.gs</h3><textarea class="code" id="gs1" readonly spellcheck="false">${esc(gsCode())}</textarea><div class="btns"><button class="btn" data-a="gcopy" data-i="1">Copy script 1</button></div>
  <h3>Script 2: appsscript.json</h3><textarea class="code" id="gs2" readonly spellcheck="false">${esc(gsManifest())}</textarea><div class="btns"><button class="btn" data-a="gcopy" data-i="2">Copy script 2</button></div><p class="status" id="gcStat"></p>
  <h3>Change the key</h3><p>Makes a new key. You'll need to paste Script 1 again and deploy a new version.</p><div class="btns"><button class="btn dan" data-a="gkey">Make a new key</button></div>`};
-P.Photos=()=>`<h3>Photos on this device</h3><p>Photos are resized and kept in this browser on this device. They're not uploaded anywhere.</p>
+P.Photos=()=>{const imOn=!!(cfg.immich.url&&IMK.get()),nW=cfg.screens.reduce((a,x)=>a+x.blocks.filter(b=>b.type==='photos').length,0),hasW=curScreen().blocks.some(b=>b.type==='photos');
+ return `<h3>Photos from Immich</h3><p class="status ${imOn&&!data.im.length&&data.imStatus&&!data.imStatus.ok?'bad':''}">${imOn?(data.im.length?data.im.length+' Immich photos loaded.':'Immich is connected. Photos are loading.'):'Immich isn’t connected yet.'}</p>
+ <div class="btns">${imOn?`${nW?`<button class="btn pri" data-a="phim">Show Immich in my Photos widgets</button>`:''}${hasW?'':`<button class="btn${nW?'':' pri'}" data-a="phimadd">Add an Immich Photos widget here</button>`}<button class="btn" data-a="go" data-k="Immich">Immich settings</button>`:`<button class="btn pri" data-a="go" data-k="Immich">Connect Immich</button>`}</div>
+ <p>You can also pick Immich for one widget: tap Change on it and set Photos from.</p>
+ ${photosDev()}`};
+const photosDev=()=>`<h3>Photos on this device</h3><p>Photos are resized and kept in this browser on this device. They're not uploaded anywhere.</p>
  ${fld('Add photos',`<input id="phFile" type="file" accept="image/*" multiple>`)}${fld('Or add a whole folder, such as Pictures, Family',`<input id="phDir" type="file" webkitdirectory multiple>`)}<p class="status" id="phStat">${data.photos.length} photos${SRV?' on your server':idb?'':' · this view can’t store photos'}</p>
  <div class="thumbs">${data.photos.map(p=>`<div><img src="${p.url}" alt=""><button data-a="delp" data-id="${esc(p.id)}" aria-label="Remove photo">×</button></div>`).join('')}</div>
  ${data.photos.length?'<div class="btns"><button class="btn dan" data-a="delall">Remove all photos</button></div>':''}<p>To show them, pick Photos on this device in Background, or add a Photos widget.</p><div class="btns"><button class="btn" data-a="go" data-k="Background">Choose a background</button></div>`;
@@ -1466,6 +1471,8 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='pick'){sel=t.dataset.id;save();renderPanel();const h=$$('#pbody h3')[1];h&&h.scrollIntoView({behavior:'smooth',block:'start'});return}
  else if(a==='unsel')sel=null;
  else if(a==='mv'){const b=s.blocks.find(x=>x.id===sel);if(b){const k=t.dataset.k,d=+t.dataset.d;if(k==='x')b.x=Math.max(1,Math.min(13-b.w,b.x+d));else if(k==='y')b.y=Math.max(1,Math.min(9-b.h,b.y+d));else if(k==='w')b.w=Math.max(1,Math.min(13-b.x,b.w+d));else b.h=Math.max(1,Math.min(9-b.y,b.h+d));renderStage(true)}}
+ else if(a==='phim'){let n=0;for(const x of cfg.screens)for(const b of x.blocks)if(b.type==='photos'){b.opts.source='Immich';n++}save();renderStage(true);renderPanel();toast(n===1?'Your Photos widget now shows Immich photos.':`Your ${n} Photos widgets now show Immich photos.`);return}
+ else if(a==='phimadd'){const sp=freeSpot(s,4,4),nb=B('photos',sp.x,sp.y,sp.w,sp.h,{source:'Immich'});s.blocks.push(nb);save();renderStage(true);renderPanel();toast('Immich Photos widget added to '+s.name+'. Move it in Widgets.');return}
  else if(a==='addb'){const k=t.dataset.k,sz=k==='photos'||k==='media'||k==='calendar'?[4,4]:k==='date'?[4,1]:[4,3],sp=freeSpot(s,sz[0],sz[1]),nb=B(k,sp.x,sp.y,sp.w,sp.h);if(k==='todo')nb.opts.list=(cfg.todos[0]||{}).id||'';s.blocks.push(nb);sel=nb.id;save();renderStage(true);renderPanel();toast(TYPES[k].name+' added to '+s.name+'.');pb.scrollTop=0;return}
  else if(a==='dupb'){const b=s.blocks.find(x=>x.id===sel);if(b){const c=JSON.parse(JSON.stringify(b));c.id=uid();Object.assign(c,freeSpot(s,b.w,b.h));s.blocks.push(c);sel=c.id;renderStage(true)}}
  else if(a==='delb'){removeBlock(s,sel);return}

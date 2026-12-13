@@ -131,7 +131,7 @@ async function immich(req, res, sub) {
 
 async function fetchText(url) {
   const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'home-dashboard' } });
-  return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || 'text/plain' };
+  return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || 'text/plain', url: r.url || '' };
 }
 
 const PHOTO_ID = /^[a-z0-9]{16}\.(jpg|png|webp|gif)$/;
@@ -199,7 +199,18 @@ async function handle(req, res) {
     let u; try { u = new URL(G.url); } catch { return send(res, 400, { error: 'bad link' }); }
     if (u.protocol !== 'https:' || !/^script\.google(usercontent)?\.com$/.test(u.hostname)) return send(res, 400, { error: 'not an Apps Script link' });
     u.searchParams.set('key', G.key || '');
-    try { const r = await fetchText(u.toString()); return send(res, r.status, r.text, 'application/json; charset=utf-8'); } catch { return send(res, 502, { error: 'unreachable' }); }
+    let r; try { r = await fetchText(u.toString()); } catch { return send(res, 502, { error: 'unreachable' }); }
+    if (/^\s*\{/.test(r.text)) return send(res, 200, r.text, 'application/json; charset=utf-8');
+    // Google sent a web page instead of data: say why in plain words.
+    const t = r.text;
+    let why = 'Google sent back a web page instead of data. Check that you copied the Web app URL that ends in /exec.';
+    const signin = /^https:\/\/accounts\.google\.com\//.test(r.url);
+    if (signin) why = 'Google asked for a sign-in. In Apps Script, open Deploy, Manage deployments, edit the deployment, set Who has access to Anyone, and deploy a new version.';
+    else if (r.status === 404 || /not found|unable to open the file/i.test(t)) why = 'Google can’t find that script. In Apps Script, open Deploy, Manage deployments, and copy the Web app URL again.';
+    else if (/(Calendar|Gmail) is not defined/i.test(t)) why = 'The script can’t use Calendar or Gmail. Replace appsscript.json with Script 2 from Admin, Google, then deploy a new version.';
+    else if (/authori[sz]|permission/i.test(t)) why = 'The script needs your permission. In Apps Script, press Run once on doGet and allow access, then deploy a new version.';
+    else if (/Error|Exception/.test(t)) why = 'The script stopped with an error. In Apps Script, open Executions to see why, fix it, and deploy a new version.';
+    return send(res, 200, { error: why });
   }
   if (p.startsWith('/api/ics/') && req.method === 'GET') {
     const id = decodeURIComponent(p.slice('/api/ics/'.length));

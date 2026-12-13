@@ -575,9 +575,10 @@ async function loadCals(){
  await loadGoogle();
  paint(['calendar','calview']);if(tab==='Calendars')renderPanel();
 }
+const gOn=()=>!!(cfg.google&&(cfg.google.url||(SRV&&cfg.google.srv)));
 async function loadGoogle(){
- const G=cfg.google;if(!G.url&&!(SRV&&G.srv)){data.g=null;data.gStatus=null;return}
- try{const r=SRV?await srv('/api/google'):await fetch(G.url+(G.url.includes('?')?'&':'?')+'key='+encodeURIComponent(G.key));if(SRV&&r.status===502)throw new Error('The server couldn’t reach Google. Check the link and that the deployment allows Anyone.');if(!r.ok)throw new Error('Google answered with error '+r.status+'. Check the link and that the deployment allows Anyone.');
+ const G=cfg.google;if(!gOn()){data.g=null;data.gStatus=null;return}
+ try{const r=SRV?await srv('/api/google'):await fetch(G.url+(G.url.includes('?')?'&':'?')+'key='+encodeURIComponent(G.key));if(SRV&&r.status===502)throw new Error('The server couldn’t reach Google. Check the link and that the deployment allows Anyone.');if(SRV&&r.status===404)throw new Error('The server has no Google link yet. Paste the Web app URL below and press Connect.');if(!r.ok)throw new Error('Google answered with error '+r.status+'. Check the link and that the deployment allows Anyone.');
   let j;try{j=await r.json()}catch(e){throw new Error('The link didn’t return dashboard data. Check that you copied the Web app URL that ends in /exec.')}
   if(j.error==='wrong key')throw new Error('The key in your script doesn’t match. Copy the script again and redeploy it as a new version.');if(j.error)throw new Error(String(j.error));
   for(const c of j.cals||[])for(const e of c.events||[]){e.s=e.all?parseLocal(e.s):new Date(e.s);e.e=e.all?parseLocal(e.e):new Date(e.e)}
@@ -683,7 +684,7 @@ R.tides=()=>{const {ev,pts}=tideEvents(),now=new Date();if(!pts.length)return '<
  <div class="note-s">${data.sampleTide?'Sample tides. Live tides load when this page runs from the downloaded file.':'Modelled, not for navigation.'}</div>`};
 function calEvents(opts){const sel=String(opts.cals||'').split(',').filter(Boolean);let list=[],sample=false;
  const cals=cfg.cals.filter(c=>c.on&&(!sel.length||sel.includes(c.id))),gc=gcals().filter(c=>!sel.length||sel.includes(c.id));
- if(!cfg.cals.length&&!cfg.google.url){list=sampleEvents();sample=true}else{for(const c of cals)for(const e of (data.cal[c.id]||[]))list.push({...e,c:c.color});for(const c of gc)for(const e of c.events)if(e.s instanceof Date)list.push({...e,c:c.color})}
+ if(!cfg.cals.length&&!gOn()){list=sampleEvents();sample=true}else{for(const c of cals)for(const e of (data.cal[c.id]||[]))list.push({...e,c:c.color});for(const c of gc)for(const e of c.events)if(e.s instanceof Date)list.push({...e,c:c.color})}
  return {list:list.filter(e=>e.s instanceof Date&&e.e instanceof Date),sample}}
 R.calendar=b=>{const now=new Date(),from=startDay(now),to=new Date(from.getTime()+(+b.opts.days||3)*864e5);
  let {list,sample}=calEvents(b.opts);
@@ -746,7 +747,7 @@ R.todo=b=>{const L=cfg.todos.find(l=>l.id===b.opts.list)||cfg.todos[0];if(!L)ret
  return `<div class="lbl">${esc(L.name)}<small>${L.items.filter(i=>!i.d).length} to do</small></div><ul>${L.items.map((it,i)=>`<li data-l="${esc(L.id)}" data-i="${i}" class="${it.d?'dn':''}"><span class="bx"></span>${esc(it.t)}</li>`).join('')}</ul>`};
 R.photos=b=>pool(b.opts.source).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos.<br>They stay on this device.'}</div>`;
 R.mail=b=>{const G=data.g;
- if(!cfg.google.url)return `<div class="lbl">Inbox</div><div class="fill"><div class="n big">3</div><div class="muted">unread</div><div class="m"><b>Sam Taylor</b><span>9:12 am</span>${b.opts.subj?'<em>Saturday sailing?</em>':''}</div><div class="m"><b>Power company</b><span>Yesterday</span>${b.opts.subj?'<em>Your bill is ready</em>':''}</div></div><div class="note-s">Sample mail. Connect Gmail in Admin, Google.</div>`;
+ if(!gOn())return `<div class="lbl">Inbox</div><div class="fill"><div class="n big">3</div><div class="muted">unread</div><div class="m"><b>Sam Taylor</b><span>9:12 am</span>${b.opts.subj?'<em>Saturday sailing?</em>':''}</div><div class="m"><b>Power company</b><span>Yesterday</span>${b.opts.subj?'<em>Your bill is ready</em>':''}</div></div><div class="note-s">Sample mail. Connect Gmail in Admin, Google.</div>`;
  if(!G||!G.mail)return `<div class="lbl">Inbox</div><div class="fill muted">${esc(data.gStatus&&!data.gStatus.ok?data.gStatus.msg:'Loading mail…')}</div>`;
  const now=new Date(),it=(G.mail.items||[]).slice(0,+b.opts.max||6);
  return `<div class="lbl">Inbox<small>${G.mail.unread} unread</small></div><div class="fill" style="justify-content:flex-start">${it.length?it.map(m=>{const d=new Date(m.at);return `<div class="m"><b>${esc(m.from)}</b><span>${sameDay(d,now)?fmtT(d):dayName(d,now)}</span>${b.opts.subj?`<em>${esc(m.subj)}</em>`:''}</div>`}).join(''):'<div class="muted">No unread mail.</div>'}</div>`};
@@ -1134,7 +1135,7 @@ const gsManifest=()=>JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOpti
  oauthScopes:['https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/gmail.readonly'],
  dependencies:{enabledAdvancedServices:[{userSymbol:'Calendar',serviceId:'calendar',version:'v3'},{userSymbol:'Gmail',serviceId:'gmail',version:'v1'}]},
  webapp:{executeAs:'USER_DEPLOYING',access:'ANYONE_ANONYMOUS'}},null,2);
-P.Google=()=>{const G=cfg.google,st=data.gStatus;return `<h3>Google Calendar and Gmail</h3>
+P.Google=()=>{if(!cfg.google.key){cfg.google.key=rkey();save()}const G=cfg.google,st=data.gStatus;return `<h3>Google Calendar and Gmail</h3>
  <p>This uses a small script that runs in your own Google account, free. It reads your calendars and unread inbox mail and hands them to this dashboard. It can't send, change or delete anything.</p>
  ${G.url?`<p class="status ${st&&!st.ok?'bad':''}">${esc(st?st.msg:'Not read yet.')}</p><div class="btns"><button class="btn pri" data-a="gtest">Check now</button><button class="btn dan" data-a="gdel">Disconnect</button></div>`:''}
  <h3>Set it up once</h3><ol class="steps">
@@ -1310,9 +1311,9 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='spout'){SPK.set('tok','');spStopSdk();SPST.pl=null;SPST.err='';renderPanel();paint(['spotify']);toast('Signed out of Spotify on this device.');return}
  else if(a==='lock'){try{await srv('/api/logout',{method:'POST'})}catch(err){}SRV.auth=false;closePanel();toast('Admin is locked on this device.');return}
  else if(a==='imforget'){await IMK.set('');data.imAlbums=null;data.imStatus=null;await loadImmich();toast(SRV?'The Immich key is removed from your server.':'The Immich key is removed from this device.')}
- else if(a==='gsave'){const u=$('#gUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)){alertP('Paste the Web app URL from Apps Script. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}cfg.google.url=u;save();data.gStatus={ok:true,msg:'Connecting…'};renderPanel();await loadGoogle();return}
+ else if(a==='gsave'){const u=$('#gUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)){alertP('Paste the Web app URL from Apps Script. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}cfg.google.url=u;delete cfg.google.srv;if(!cfg.google.key)cfg.google.key=rkey();save();data.gStatus={ok:true,msg:'Connecting…'};renderPanel();if(SRV){clearTimeout(srvT);await srvPush()}await loadGoogle();renderPanel();return}
  else if(a==='gtest'){data.gStatus={ok:true,msg:'Checking…'};renderPanel();await loadGoogle();return}
- else if(a==='gdel'){cfg.google.url='';data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','calview','mail'])}
+ else if(a==='gdel'){cfg.google.url='';delete cfg.google.srv;data.g=null;data.gStatus=null;LS.set('bd.g',null);paint(['calendar','calview','mail'])}
  else if(a==='gkey'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again for a new key';return}cfg.google.key=rkey()}
  else if(a==='gcopy'){const ta=$('#gs'+i);try{await navigator.clipboard.writeText(ta.value);$('#gcStat').textContent='Script '+i+' copied.'}catch(err){ta.focus();ta.select();$('#gcStat').textContent='Copying isn’t allowed here. The script is selected, so press Ctrl+C.'}return}
  else if(a==='refresh'){loadWx();loadTide();loadCals();loadPhotos();loadImmich(true);renderStage(true)}
@@ -1371,7 +1372,7 @@ function applyRemote(c,v){if(!c||!Array.isArray(c.screens)||!c.screens.length)re
  applyCss();renderStage(true);timers();night();
  if(JSON.stringify(cfg.immich)!==im)loadImmich(true);if(JSON.stringify(cfg.cals)+JSON.stringify(cfg.google)!==ca)loadCals();
  if($('#panel').classList.contains('open')){if(!cfg.screens.some(x=>x.id===adm))adm=cfg.screens[0].id;softRender()}}
-async function srvPull(){try{const r=await srv('/api/config');if(!r.ok)return;const j=await r.json();SRV.auth=!!j.auth;if(j.has)SRV.has=j.has;if(j.cfg&&j.v!==SRV.v)applyRemote(j.cfg,j.v)}catch(e){}}
+async function srvPull(force){try{const r=await srv('/api/config');if(!r.ok)return;const j=await r.json();SRV.auth=!!j.auth;if(j.has)SRV.has=j.has;if(j.cfg&&(force||j.v!==SRV.v))applyRemote(j.cfg,j.v)}catch(e){}}
 function srvListen(){if(!window.EventSource)return;const es=new EventSource('/api/events');
  es.onmessage=ev=>{let j;try{j=JSON.parse(ev.data)}catch(e){return}if(j.v&&j.v!==SRV.v)srvPull();if(j.photos)loadPhotos();if(j.immich!==undefined){SRV.has.immich=!!j.immich;loadImmich(true)}}}
 function needPin(then){if(!SRV||SRV.auth)return false;showPin(then);return true}
@@ -1382,7 +1383,7 @@ function showPin(then,msg){const w=$('#welcome');w.innerHTML=`<div class="wbox" 
    if(r.status===429){st.textContent='Too many tries. Wait a few minutes and try again.';return}
    if(r.status===503){st.textContent='The server has no PIN yet. Set ADMIN_PIN for it, as the README explains.';return}
    if(!r.ok){st.textContent='That PIN isn’t right.';inp.value='';inp.focus();return}
-   SRV.auth=true;w.hidden=true;const had=!!SRV.v;await srvPull();if(!had){clearTimeout(srvT);await srvPush()}if(then)then()}
+   SRV.auth=true;w.hidden=true;const had=!!SRV.v;await srvPull(true);if(!had){clearTimeout(srvT);await srvPush()}if(then)then()}
   catch(e){st.textContent='Can’t reach the dashboard server.'}}}
 
 /* refresh timers */

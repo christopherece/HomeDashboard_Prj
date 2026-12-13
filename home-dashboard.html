@@ -35,6 +35,26 @@ button{cursor:pointer}
 .clock .t span{font-size:.28em;font-weight:300;color:var(--soft);margin-left:.15em;letter-spacing:0}
 .clock .s{font-size:.38em;color:var(--sea);font-weight:300;margin-left:.08em}
 .clock .d{text-align:center;font-size:min(12cqh,5cqw);color:var(--soft)}
+/* flip clock: our own split-flap cards */
+.flp{--f:min(64cqh,36cqw);align-items:center;gap:calc(var(--f)*.14)}
+.flp.s3{--f:min(64cqh,24cqw)}
+.flp.wd{--f:min(52cqh,36cqw)}
+.flp.s3.wd{--f:min(52cqh,24cqw)}
+.flr{display:flex;gap:calc(var(--f)*.12)}
+.flc{--fb:#1f2124;--fb2:#2b2e32;--fi:#f3efe4;position:relative;flex:none;width:calc(var(--f)*1.24);height:calc(var(--f)*1.36);font:600 var(--f)/1 "Inter Tight",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--fi);perspective:calc(var(--f)*4);border-radius:calc(var(--f)*.09);box-shadow:0 calc(var(--f)*.05) calc(var(--f)*.14) rgba(0,0,0,.5)}
+.cream .flc{--fb:#ece5d4;--fb2:#f6f1e6;--fi:#26231f}
+.flc>div{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.flc .hu,.flc .fu{top:0;background:linear-gradient(var(--fb2),var(--fb));border-radius:calc(var(--f)*.09) calc(var(--f)*.09) 0 0}
+.flc .hd,.flc .fd{bottom:0;background:var(--fb);border-radius:0 0 calc(var(--f)*.09) calc(var(--f)*.09);box-shadow:inset 0 max(1px,calc(var(--f)*.012)) 0 rgba(0,0,0,.55)}
+.flc span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center}
+.flc .hu span,.flc .fu span{top:0}
+.flc .hd span,.flc .fd span{bottom:0}
+.flc .fu{z-index:2;transform-origin:50% 100%;animation:flU .28s ease-in forwards}
+.flc .fd{z-index:2;transform-origin:50% 0;transform:rotateX(90deg);animation:flD .28s ease-out .28s forwards}
+@keyframes flU{from{transform:rotateX(0);filter:brightness(1)}to{transform:rotateX(-90deg);filter:brightness(.6)}}
+@keyframes flD{from{transform:rotateX(90deg);filter:brightness(.6)}to{transform:rotateX(0);filter:brightness(1)}}
+.flc .ap{position:absolute;z-index:3;left:.7em;bottom:.6em;font-size:calc(var(--f)*.12);font-style:normal;font-weight:600;letter-spacing:.06em;opacity:.7}
+.flp .d{text-align:center;font-size:min(9cqh,5cqw);color:var(--soft)}
 .date{justify-content:center;text-align:center}
 .date .big{font-size:min(70cqh,7cqw);font-weight:300;color:var(--soft);white-space:nowrap}
 .date .big b{color:var(--ink);font-weight:500}
@@ -383,6 +403,7 @@ const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYSL=['Sunday','Monday',
 /* ---------- block types ---------- */
 const TYPES={
  clock:{name:'Clock',d:'The time, big and easy to read.',opts:{secs:false,date:false}},
+ flip:{name:'Flip clock',d:'An old-style clock whose numbers flip over, like a station board.',opts:{secs:false,date:true,style:'Charcoal'}},
  date:{name:'Date',d:'Today’s day and date.',opts:{}},
  weather:{name:'Weather now',d:'Temperature, sky, wind and UV.',opts:{}},
  forecast:{name:'Forecast',d:'The next few days.',opts:{days:5}},
@@ -406,6 +427,7 @@ const TYPES={
 };
 const FIELDS={
  clock:[['secs','Show seconds','check'],['date','Show the date under the time','check']],
+ flip:[['secs','Show seconds','check'],['date','Show the date under the clock','check'],['style','Card colour','select',['Charcoal','Cream']]],
  forecast:[['days','Days to show','num',3,7]],
  hourly:[['hours','Hours to show','num',6,24]],
  calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
@@ -438,10 +460,11 @@ const TPL={
  strip:{name:'Photo bar',d:'Your photos full screen, with the time, weather and what’s next in a bar along the bottom.',look:'strip',make:()=>[B('clock',1,7,3,2,{date:true},false),B('weather',4,7,3,2,{},false),B('calendar',7,7,6,2,{days:2,max:3},false)]},
  planner:{name:'Day planner',d:'A greeting, today’s events, your list and the weather, for a desk or bench.',make:()=>[B('greet',1,1,8,2,{},false),B('clock',9,1,4,2,{date:true},false),B('calendar',1,3,5,6,{days:2,max:12}),B('todo',6,3,3,6),B('weather',9,3,4,3),B('hourly',9,6,4,3,{hours:8})]},
  week:{name:'Week calendar',d:'A big week view you can switch to day, work week or month, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
+ flip:{name:'Flip clock',d:'A big old-style flip clock with the date, for a bedside or shelf.',make:()=>[B('flip',1,2,12,6,{date:true},false)]},
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
 const ALLDAYS=[0,1,2,3,4,5,6];
-function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':'scene',bgColor:k==='mirror'?'#000000':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
+function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'||k==='flip'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':'scene',bgColor:k==='mirror'?'#000000':k==='flip'?'#141416':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
 function linkLists(sc){for(const b of sc.blocks)if(b.type==='todo'&&!cfg_lists().some(l=>l.id===b.opts.list)){const L=cfg_lists(),want=sc.tpl==='kitchen'?L.find(l=>/shop/i.test(l.name)):null;b.opts.list=(want||L[0]||{}).id||''}return sc}
 let cfg_lists=()=>[];
 function defaults(){
@@ -665,6 +688,26 @@ function tideEvents(){const j=data.tide;if(!j||!j.hourly)return {ev:[],pts:[]};c
 /* ---------- rendering blocks ---------- */
 const R={};
 R.clock=(b,n)=>{const h=n.getHours(),m=pad(n.getMinutes());const hh=cfg.h24?pad(h):(h%12||12);return `<div class="fill clock"><div class="t big">${hh}:${m}${b.opts.secs?`<span class="s">${pad(n.getSeconds())}</span>`:''}${cfg.h24?'':`<span>${h<12?'am':'pm'}</span>`}</div>${b.opts.date?`<div class="d">${DAYSL[n.getDay()]} ${n.getDate()} ${MON[n.getMonth()]}</div>`:''}</div>`};
+/* flip clock */
+const REDUCED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const flipSig=b=>[b.opts.secs?1:0,b.opts.date?1:0,cfg.h24?1:0,b.opts.style||''].join('|');
+const flipVals=(b,n)=>{const h=n.getHours(),v=[cfg.h24?pad(h):String(h%12||12),pad(n.getMinutes())];if(b.opts.secs)v.push(pad(n.getSeconds()));return v};
+const flipDate=n=>`${DAYSL[n.getDay()]} ${n.getDate()} ${MON[n.getMonth()]}`;
+const flipHalf=(c,v)=>`<div class="${c}"><span>${v}</span></div>`;
+const flipGone=c=>{for(const x of $$('.fu,.fd',c))x.parentNode.removeChild(x)};
+R.flip=(b,n)=>{const v=flipVals(b,n),ap=cfg.h24?'':(n.getHours()<12?'AM':'PM');
+ return `<div class="fill flp${v.length>2?' s3':''}${b.opts.date?' wd':''}${b.opts.style==='Cream'?' cream':''}" data-sig="${flipSig(b)}"><div class="flr" role="img" aria-label="${v.slice(0,2).join(':')}${ap?' '+ap:''}">${v.map((x,i)=>`<div class="flc" data-v="${x}">${flipHalf('hu',x)}${flipHalf('hd',x)}${i===0&&ap?`<i class="ap">${ap}</i>`:''}</div>`).join('')}</div>${b.opts.date?`<div class="d">${flipDate(n)}</div>`:''}</div>`};
+function flipTo(c,v){const old=c.dataset.v,hu=$('.hu span',c),hd=$('.hd span',c);if(!hu||!hd)return;
+ c.dataset.v=v;flipGone(c);clearTimeout(c._t);hd.textContent=old;hu.textContent=v;
+ if(REDUCED||document.hidden){hd.textContent=v;return}
+ c.insertAdjacentHTML('beforeend',flipHalf('fu',old)+flipHalf('fd',v));
+ c._t=setTimeout(()=>{hd.textContent=v;flipGone(c)},600)}
+function flipTick(el,b,n){const r=$('.flp',el);if(!r||r.dataset.sig!==flipSig(b))return fillBlock(el);
+ const v=flipVals(b,n),cards=$$('.flc',r);if(cards.length!==v.length)return fillBlock(el);
+ cards.forEach((c,i)=>{if(c.dataset.v!==v[i])flipTo(c,v[i])});
+ const ap=$('.ap',r);if(ap)ap.textContent=n.getHours()<12?'AM':'PM';
+ const lab=$('.flr',r);if(lab)lab.setAttribute('aria-label',v.slice(0,2).join(':')+(ap?' '+ap.textContent:''));
+ const d=$('.d',r);if(d)d.textContent=flipDate(n)}
 R.date=(b,n)=>`<div class="fill date"><div class="big"><b>${DAYSL[n.getDay()]}</b> ${n.getDate()} ${MON[n.getMonth()]}</div></div>`;
 const wxNote=()=>data.sampleWx?'<div class="note-s">Sample weather. Live weather loads when this page runs from the downloaded file.</div>':'';
 R.weather=()=>{const w=data.wx;if(!w)return '<div class="fill muted">Loading weather…</div>';const c=w.current,dl=w.daily;
@@ -964,6 +1007,7 @@ function startPhotos(){phTimers.forEach(clearInterval);phTimers=[];
 let lastMin=-1;
 function tick(){const n=new Date();
  for(const el of $$('.blk.t-clock',stage)){const b=blockOf(el);if(b&&(b.opts.secs||n.getMinutes()!==lastMin))fillBlock(el)}
+ for(const el of $$('.blk.t-flip',stage)){const b=blockOf(el);if(b)flipTick(el,b,n)}
  for(const el of $$('.blk.t-world',stage)){const b=blockOf(el);if(b&&n.getSeconds()===0)fillBlock(el)}
  if(n.getMinutes()!==lastMin){lastMin=n.getMinutes();paint(['date','countdown','tides','moon','calendar','calview','hourly','greet']);applyWhen();night()}
  timerTick();spTickBar();renderStage(false);

@@ -425,7 +425,7 @@ const TYPES={
  todo:{name:'To-do list',d:'Your own list to tick on the screen, or a list from Google Tasks that you change on your phone.',opts:{list:''}},
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
- photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'This device'}},
+ photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'Same as the background'}},
  mail:{name:'Inbox',d:'Unread Gmail.',opts:{max:6,subj:true}},
  media:{name:'Video and music',d:'A YouTube or Spotify player.',opts:{kind:'YouTube',url:'',loop:true,mute:true}},
  launch:{name:'App buttons',d:'Big buttons that open apps and sites.',opts:{links:'YouTube, https://www.youtube.com; Spotify, https://open.spotify.com; Stremio, https://web.stremio.com'}},
@@ -445,7 +445,7 @@ const FIELDS={
  calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
  calview:[['view','Starts on this view','select',['Day','Work week','Week','Month']],['wk','Week starts on','select',['Monday','Sunday']],['from','Day starts at (hour, 0 to 23)','num',0,23],['to','Day ends at (hour, 1 to 24)','num',1,24],['perday','Events shown in each month day','num',1,8],['cals','Calendars','cals']],
  todo:[['list','List (yours, or from Google Tasks)','list']],
- photos:[['source','Photos from','select',['This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
+ photos:[['source','Photos from','select',['Same as the background','This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
  timer:[['label','Name','text']],
  spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
  note:[['text','Text','area']],
@@ -815,7 +815,11 @@ R.todo=b=>{const id=String(b.opts.list||'');
   return todoHtml(L.name,(L.items||[]).map(it=>({t:it.t,d:!!it.d,due:it.due,sub:!!it.p})),'')+'<div class="src">From Google Tasks</div>'}
  const L=cfg.todos.find(l=>l.id===id)||cfg.todos[0];if(!L)return '<div class="fill muted">Add a list in Admin, Lists.</div>';
  return todoHtml(L.name,L.items.map((it,i)=>({t:it.t,d:it.d,i})),L.id)};
-R.photos=b=>pool(b.opts.source).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos.<br>They stay on this device.'}</div>`;
+/* Photos widget: the screen's background photos, or the set chosen; never empty while any photos exist */
+function wpool(b){const src=b.opts.source||'Same as the background',sc=cfg.screens.find(x=>x.id===shown);
+ let ph=src==='Same as the background'?(sc&&BGPHOTO(sc.bg)?bgPool(sc):pool('Both')):pool(src);
+ return ph.length?ph:pool('Both')}
+R.photos=b=>wpool(b).length?'':`<div class="empty"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="6" fill="var(--line)"/><circle cx="46" cy="14" r="5" fill="var(--hi)"/><path d="M2 40l18-18 14 14 8-8 20 18v2H2z" fill="var(--sea)"/></svg>${b.opts.source==='Immich'?'Connect Immich in Admin, Immich.':'Add photos in Admin, Photos, or connect Immich in Admin, Immich.'}</div>`;
 R.mail=b=>{const G=data.g;
  if(!gOn())return `<div class="lbl">Inbox</div><div class="fill"><div class="n big">3</div><div class="muted">unread</div><div class="m"><b>Sam Taylor</b><span>9:12 am</span>${b.opts.subj?'<em>Saturday sailing?</em>':''}</div><div class="m"><b>Power company</b><span>Yesterday</span>${b.opts.subj?'<em>Your bill is ready</em>':''}</div></div><div class="note-s">Sample mail. Connect Gmail in Admin, Google.</div>`;
  if(!G||!G.mail)return `<div class="lbl">Inbox</div><div class="fill muted">${esc(data.gStatus&&!data.gStatus.ok?data.gStatus.msg:'Loading mail…')}</div>`;
@@ -1091,7 +1095,7 @@ function applyWhen(){const n=new Date();for(const el of $$('.blk',stage)){const 
 /* photos slideshow */
 let phTimers=[];
 function startPhotos(){phTimers.forEach(clearInterval);phTimers=[];
- for(const el of $$('.blk.t-photos',stage)){const b=blockOf(el),ph=b?pool(b.opts.source):[];if(!b||!ph.length)continue;
+ for(const el of $$('.blk.t-photos',stage)){const b=blockOf(el),ph=b?wpool(b):[];if(!b||!ph.length)continue;
   let order=ph.map((_,i)=>i);if(b.opts.shuffle)shuffle(order);let i=0;
   const show=()=>{const p=ph[order[i%order.length]];i++;if(!p)return;const img=new Image();img.alt='';img.style.objectFit=b.opts.fit||'cover';img.style.opacity=0;img.src=p.url;img.onload=()=>{el.prepend(img);requestAnimationFrame(()=>{img.style.opacity=1;const old=$$('img',el).slice(1);setTimeout(()=>old.forEach(o=>o.remove()),1400)})}};
   $$('img',el).forEach(o=>o.remove());show();phTimers.push(setInterval(show,Math.max(5,+b.opts.secs||30)*1000))}}

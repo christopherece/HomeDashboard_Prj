@@ -415,7 +415,7 @@ const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYSL=['Sunday','Monday',
 /* ---------- block types ---------- */
 const TYPES={
  clock:{name:'Clock',d:'The time, big and easy to read.',opts:{secs:false,date:false}},
- flip:{name:'Flip clock',d:'An old-style clock whose numbers flip over, like a station board.',opts:{secs:false,date:true,style:'Charcoal'}},
+ flip:{name:'Flip clock',d:'An old-style clock whose numbers flip over, like a station board.',opts:{secs:true,date:true,style:'Charcoal'}},
  date:{name:'Date',d:'Today’s day and date.',opts:{}},
  weather:{name:'Weather now',d:'Temperature, sky, wind and UV.',opts:{}},
  forecast:{name:'Forecast',d:'The next few days.',opts:{days:5}},
@@ -472,7 +472,7 @@ const TPL={
  strip:{name:'Photo bar',d:'Your photos full screen, with the time, weather and what’s next in a bar along the bottom.',look:'strip',make:()=>[B('clock',1,7,3,2,{date:true},false),B('weather',4,7,3,2,{},false),B('calendar',7,7,6,2,{days:2,max:3},false)]},
  planner:{name:'Day planner',d:'A greeting, today’s events, your list and the weather, for a desk or bench.',make:()=>[B('greet',1,1,8,2,{},false),B('clock',9,1,4,2,{date:true},false),B('calendar',1,3,5,6,{days:2,max:12}),B('todo',6,3,3,6),B('weather',9,3,4,3),B('hourly',9,6,4,3,{hours:8})]},
  week:{name:'Week calendar',d:'A big week view you can switch to day, work week or month, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
- flip:{name:'Flip clock',d:'A big old-style flip clock with the date, for a bedside or shelf.',make:()=>[B('flip',1,2,12,6,{date:true},false)]},
+ flip:{name:'Flip clock',d:'A big old-style flip clock with seconds and the date, for a bedside or shelf.',make:()=>[B('flip',1,2,12,6,{date:true,secs:true},false)]},
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
 const ALLDAYS=[0,1,2,3,4,5,6];

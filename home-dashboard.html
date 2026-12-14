@@ -226,6 +226,17 @@ body.pbg .t-clock .t{font-weight:300}
 .blk.t-media{padding:0}
 .t-media iframe{border:0;width:100%;flex:1;border-radius:inherit;background:#000}
 .t-media .empty{margin:auto;text-align:center;color:var(--soft);padding:16px;font-size:clamp(14px,6cqh,22px)}
+.t-media .mdi{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3cqh,22px);padding:clamp(12px,4cqmin,40px);text-align:center;border-radius:inherit;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.07),rgba(0,0,0,.28))}
+.t-media .mdi .scr{width:min(22cqh,26cqw,150px);color:var(--soft);flex:none}
+.t-media .mdi .h{font-size:clamp(17px,min(8cqh,6cqw),44px);font-weight:300;line-height:1.15}
+.t-media .mdi .go{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2cqmin,18px);width:100%}
+.t-media .mdi a{display:flex;align-items:center;justify-content:center;gap:.5em;flex:1 1 min(240px,40cqw);max-width:min(360px,46cqw);min-height:max(56px,min(18cqh,110px));padding:0 1em;border-radius:18px;background:rgba(234,242,238,.12);color:var(--ink);text-decoration:none;font-size:clamp(16px,min(6cqh,4.5cqw),30px);font-weight:500}
+.t-media .mdi a:first-child{background:var(--acc);color:#1a0d08}
+.t-media .mdi a:active{transform:scale(.97)}
+.t-media .mdi a svg{width:1.3em;height:1.3em;flex:none}
+.t-media .mdi p{margin:0;color:var(--soft);font-size:clamp(12px,min(3.6cqh,3cqw),17px)}
+@container (max-height:220px){.t-media .mdi .scr{display:none}}
+@container (max-width:300px){.t-media .mdi a{max-width:none;flex-basis:100%}}
 .t-launch .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;flex:1;align-content:center}
 .t-launch a{display:flex;align-items:center;justify-content:center;min-height:max(56px,22cqh);border-radius:16px;background:rgba(234,242,238,.1);color:var(--ink);text-decoration:none;font-weight:600;font-size:clamp(16px,8cqh,26px);text-align:center;padding:8px}
 .t-launch a:active{background:var(--acc);color:#1a0d08}
@@ -504,7 +515,7 @@ const TYPES={
  tvremote:{name:'TV remote',d:'Arrows, OK, Back, Home, volume and play for your Google TV. Needs the home server version.',opts:{vol:true,media:true,apps:'YouTube, https://www.youtube.com; Netflix, https://www.netflix.com/title'}},
  photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'Same as the background'}},
  mail:{name:'Inbox',d:'Unread Gmail.',opts:{max:6,subj:true}},
- media:{name:'Video and music',d:'A YouTube or Spotify player.',opts:{kind:'YouTube',url:'',loop:true,mute:true}},
+ media:{name:'Video and music',d:'A YouTube or Spotify player, with big YouTube and Stremio buttons while nothing plays.',opts:{kind:'YouTube',url:'',loop:true,mute:true,apps:'YouTube, https://www.youtube.com; Stremio, https://web.stremio.com'}},
  launch:{name:'App buttons',d:'Big buttons that open apps and sites.',opts:{links:'YouTube, https://www.youtube.com; Spotify, https://open.spotify.com; Stremio, https://web.stremio.com'}},
  note:{name:'Note',d:'Your own words.',opts:{text:'Have a good day'}},
  greet:{name:'Greeting',d:'Good morning or evening, with a short message that changes.',opts:{name:'',msgs:'Make today a good one.\nDrink some water.\nYou’ve got this.\nTake a breath and look outside.\nSomeone is glad you’re here.\nOne thing at a time.',mins:10}},
@@ -529,7 +540,7 @@ const FIELDS={
  note:[['text','Text','area']],
  greet:[['name','Name to greet (leave empty for none)','text'],['msgs','Messages, one on each line','area'],['mins','Minutes before the message changes','num',1,1440]],
  countdown:[['label','Label','text'],['date','Date','date']],
- media:[['kind','Type','select',['YouTube','Spotify','Web page']],['url','Link (a YouTube video or playlist, or a Spotify track, album or playlist)','text'],['loop','Loop the video','check'],['mute','Start muted (browsers only autoplay muted video)','check']],
+ media:[['kind','Type','select',['YouTube','Spotify','Web page']],['url','Link (a YouTube video or playlist, or a Spotify track, album or playlist)','text'],['loop','Loop the video','check'],['mute','Start muted (browsers only autoplay muted video)','check'],['apps','Big buttons while no link is set, as Name, link; separated by ; (leave empty for none)','text']],
  launch:[['links','Buttons, as Name, link; separated by ;','text']],
  mail:[['max','Most messages shown','num',1,20],['subj','Show subjects','check']],
  world:[['zones','Places, as Name, Area/City; separated by ;','text']]
@@ -577,6 +588,7 @@ const rkey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'abcdefg
 function migrate(c){if(!c.immich)c.immich={url:'',from:'random',album:'',albumName:'',count:40,refresh:60};
  if(!c.sp)c.sp={speaker:true,name:'Home dashboard'};
  for(const sc of c.screens){if(!sc.bgColor)sc.bgColor='#061a1c';if(!sc.bgFit)sc.bgFit='cover'}
+ for(const sc of c.screens)for(const b of sc.blocks||[])if(b.type==='media'&&b.opts&&b.opts.apps===undefined)b.opts.apps=TYPES.media.opts.apps;
  if(!c.cvMonth){c.cvMonth=1;for(const sc of c.screens)for(const b of sc.blocks||[])if(b.type==='calview'&&b.opts&&b.opts.view==='Week')b.opts.view='Month'}
  if(!c.google)c.google={url:'',key:rkey()};if(!c.todos)c.todos=[];if(!c.cals)c.cals=[];return c}
 cfg=migrate(cfg);
@@ -913,8 +925,17 @@ function mediaSrc(o){const u=String(o.url||'').trim();let m;
   return ''}
  if(o.kind==='Spotify'){m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);return m?`https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0`:''}
  return /^https:\/\//i.test(u)?u:''}
+/* Video and music with no link: a big, friendly box with buttons that open YouTube, Stremio or other apps */
+const MDI={youtube:'<path d="M9 7.5v9l8-4.5z" fill="currentColor"/>',stremio:'<rect x="4" y="6" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9.5v4l3.5-2z" fill="currentColor"/><path d="M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',spotify:'<path d="M9 17V7l9-2v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="17" r="2.2" fill="currentColor"/><circle cx="16" cy="15" r="2.2" fill="currentColor"/>',web:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
+const mdLinks=s=>String(s||'').split(';').map(x=>{const i=x.indexOf(',');return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(x=>x&&x[0]&&LINKOK.test(x[1])).slice(0,4);
+function mediaIdle(b){const L=mdLinks(b.opts.apps),bad=!!String(b.opts.url||'').trim(),sp=b.opts.kind==='Spotify';
+ const ico=n=>{const k=/youtube/i.test(n)?'youtube':/stremio/i.test(n)?'stremio':/spotify/i.test(n)?'spotify':'web';return `<svg viewBox="0 0 24 24" aria-hidden="true">${MDI[k]}</svg>`};
+ return `<div class="mdi${L.length?'':' none'}"><svg class="scr" viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="3" width="58" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 13v14l12-7z" fill="currentColor"/><path d="M22 41h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`+
+  `<div class="h">${L.length?'What would you like to watch?':'Nothing playing'}</div>`+
+  (L.length?`<div class="go">${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${ico(n)}<span>${esc(n)}</span></a>`).join('')}</div>`:'')+
+  `<p>${bad?'That link isn’t one this box can play. Check the type in Admin, Widgets.':sp?'To play here, paste a Spotify link in Admin, Widgets.':'To play a video right here, paste a YouTube link in Admin, Widgets.'}</p></div>`}
 R.media=b=>{const src=mediaSrc(b.opts);
- if(!src)return `<div class="empty">${b.opts.url?'That link isn’t one this block can play. Tap Admin, Widgets to check the type.':'Paste a YouTube or Spotify link in Admin, Widgets.'}</div>`;
+ if(!src)return mediaIdle(b);
  return `<iframe src="${esc(src)}" title="${esc(b.opts.kind)} player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${PREVIEW?'<div class="note-s" style="padding:6px 12px">Players don’t run inside this preview.</div>':location.protocol==='file:'&&b.opts.kind==='YouTube'?'<div class="note-s" style="padding:6px 12px">If YouTube shows error 153, run the page from a web address. See Admin, Advanced.</div>':''}`};
 const LINKOK=/^(https?:\/\/|spotify:|stremio:)/i;
 R.launch=b=>{const items=String(b.opts.links||'').split(';').map(x=>{const i=x.indexOf(',');return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(x=>x&&x[0]&&LINKOK.test(x[1]));

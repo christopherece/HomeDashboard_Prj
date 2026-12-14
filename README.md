@@ -11,7 +11,7 @@ A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitch
 - To-do and shopping lists you tick on the screen, or a list from Google Tasks that you change on your phone, and a kitchen timer
 - Bright flat scenery backgrounds drawn in code (harbour by day, hills, beach, mountain lake, dunes, autumn, soft shapes), each with matching box colours
 - Photo frame background from uploaded photos or your Immich server
-- Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players and app buttons
+- Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players (with big YouTube and Stremio buttons while nothing plays) and app buttons
 - A Google TV remote: arrows, OK, Back, Home, volume, play and pause, power and app buttons (home server version)
 - Screen loops, schedules, night dimming and custom CSS
 - A touch-friendly Admin page

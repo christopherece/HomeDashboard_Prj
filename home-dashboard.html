@@ -370,6 +370,30 @@ pre.code{white-space:pre;overflow:auto;margin:6px 0}
 .t-spotify .sp-list{position:absolute;inset:0;background:rgba(4,22,24,.96);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;z-index:2}
 .t-spotify .sp-list button{min-height:48px;border-radius:12px;border:0;background:rgba(234,242,238,.1);color:var(--ink);font:inherit;text-align:left;padding:0 14px}
 .t-spotify .sp-list button.on{background:var(--sea);color:#04201c}
+/* Now playing fits its box: side by side when wide, cover on top when tall, fewer parts when small */
+.t-spotify .sp-m{min-height:0;overflow:hidden}
+.t-spotify .sp-b button,.t-spotify .sp-go{min-height:clamp(38px,15cqh,76px)}
+.t-spotify .sp-v button{min-height:clamp(34px,11cqh,56px)}
+.t-spotify .sp-t{font-size:clamp(15px,min(10cqh,6.5cqw),40px)}
+.t-spotify .sp-a{font-size:clamp(12px,min(6cqh,4.2cqw),22px)}
+.t-spotify .sp-b svg{width:clamp(18px,min(9cqh,7cqw),34px);height:clamp(18px,min(9cqh,7cqw),34px)}
+@container (max-aspect-ratio:6/5){
+ .t-spotify .sp{flex-direction:column;align-items:center;gap:clamp(8px,2.5cqh,20px)}
+ .t-spotify .sp-art{height:auto;width:min(100%,44cqh);max-width:100%;max-height:none;flex:none}
+ .t-spotify .sp-m{width:100%;flex:1 1 0;text-align:center}
+ .t-spotify .sp-m>.lbl{text-align:left}
+ .t-spotify .sp-t{font-size:clamp(15px,min(6.5cqh,8cqw),40px)}
+ .t-spotify .sp-a{font-size:clamp(12px,min(4cqh,5cqw),22px)}
+ .t-spotify .sp-b,.t-spotify .sp-v{width:100%;max-width:520px;margin:0 auto}
+ .t-spotify .sp-b button,.t-spotify .sp-go{min-height:clamp(40px,9cqh,76px)}
+ .t-spotify .sp-v button{min-height:clamp(34px,6.5cqh,56px)}
+ .t-spotify .sp-b svg{width:clamp(18px,min(5.5cqh,8cqw),34px);height:clamp(18px,min(5.5cqh,8cqw),34px)}
+}
+@container (max-aspect-ratio:6/5) and (max-height:420px){.t-spotify .sp-art{display:none}}
+@container (min-aspect-ratio:6/5) and (max-width:360px){.t-spotify .sp-art{display:none}}
+@container (max-height:300px){.t-spotify .sp-v{display:none}}
+@container (max-height:220px){.t-spotify .sp-tm,.t-spotify .sp-al{display:none}.t-spotify .sp-t{-webkit-line-clamp:1}}
+@container (max-height:150px){.t-spotify .sp-m>.lbl,.t-spotify .sp-a,.t-spotify .sp-p,.t-spotify .sp-err{display:none}}
 .blk.ring{animation:ring 1s steps(2) infinite}
 @keyframes ring{50%{background:var(--acc)}}
 .sample{font-size:13px;color:#8aa6a0}
@@ -948,7 +972,7 @@ R.spotify=b=>{const pl=spPlace(),lbl='<div class="lbl">Now playing</div>';
  const [a,d]=spProgress();
  const vol=o.vol&&dev&&dev.supports_volume!==false&&dev.volume_percent!=null?`<div class="sp-v"><button type="button" data-sp="v" data-v="-10" aria-label="Quieter">−</button><span>Volume ${dev.volume_percent}%</span><button type="button" data-sp="v" data-v="10" aria-label="Louder">+</button></div>`:'';
  return `<div class="sp">${img?`<img class="sp-art" src="${esc(img.url)}" alt="">`:''}<div class="sp-m"><div class="lbl">Now playing<small>${devBtn}</small></div>
- <div class="sp-t">${esc(it.name)}</div><div class="sp-a">${esc(who)}${it.album&&it.album.name?' · '+esc(it.album.name):''}</div>
+ <div class="sp-t">${esc(it.name)}</div><div class="sp-a">${esc(who)}${it.album&&it.album.name?'<span class="sp-al"> · '+esc(it.album.name)+'</span>':''}</div>
  ${SPST.err?`<div class="sp-err">${esc(SPST.err)}</div>`:''}
  <div class="sp-p"><i style="width:${d?(a/d*100).toFixed(2):0}%"></i></div><div class="sp-tm"><span>${mmss(a)}</span><span>${mmss(d)}</span></div>
  <div class="sp-b"><button type="button" data-sp="prev" aria-label="Previous">${IC.prev}</button><button type="button" class="go" data-sp="toggle" aria-label="${p.is_playing?'Pause':'Play'}">${p.is_playing?IC.pause:IC.play}</button><button type="button" data-sp="next" aria-label="Next">${IC.next}</button></div>${vol}</div>${list}</div>`};

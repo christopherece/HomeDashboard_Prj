@@ -216,6 +216,9 @@ body.look-strip .cal .e{font-size:clamp(13px,12cqh,20px)}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
 #bg .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6))}
 body.pbg .blk.panel{background:var(--tint,rgba(3,15,17,.55));box-shadow:0 10px 30px rgba(0,0,0,.28)}
+body:not(.look-mirror):not(.look-strip) .blk.panel.bo{background:color-mix(in srgb,var(--card) var(--bo),transparent)}
+body.pbg:not(.look-mirror):not(.look-strip) .blk.panel.bo{background:color-mix(in srgb,var(--tint,rgba(3,15,17,.55)) var(--bo),transparent);box-shadow:0 10px 30px rgba(0,0,0,calc(.28*var(--bon)))}
+body.scn .blk.panel.bo{-webkit-backdrop-filter:blur(calc(14px*var(--bon))) saturate(1.2);backdrop-filter:blur(calc(14px*var(--bon))) saturate(1.2)}
 body.scn .blk.panel{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 body.pbg .blk{text-shadow:0 1px 14px rgba(0,0,0,.6)}
 body.pbg .t-clock .t{font-weight:300}
@@ -353,7 +356,9 @@ pre.code{white-space:pre;overflow:auto;margin:6px 0}
 .t-spotify .sp{display:flex;gap:clamp(10px,3cqw,22px);height:100%;min-height:0;position:relative}
 .t-spotify .sp-art{height:100%;max-height:100%;aspect-ratio:1;border-radius:14px;object-fit:cover;flex:none;max-width:45%;background:rgba(234,242,238,.08)}
 .t-spotify .sp-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(4px,2cqh,10px)}
-.t-spotify .sp-dev{border:0;background:rgba(234,242,238,.12);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-spotify .sp-dev{border:0;background:rgba(234,242,238,.12);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:normal}
+.sp-dev svg{width:15px;height:15px;flex:none;fill:currentColor}
+.t-spotify .sp-m>.lbl{align-items:center}.t-spotify .sp-m>.lbl small{flex:0 1 auto;min-width:0;max-width:78%;display:flex;justify-content:flex-end}
 .t-spotify .sp-t{font-size:clamp(16px,11cqh,40px);font-weight:600;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .t-spotify .sp-a{font-size:clamp(13px,6.5cqh,22px);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-spotify .sp-p{height:6px;border-radius:3px;background:rgba(234,242,238,.15);overflow:hidden;margin-top:auto}.t-spotify .sp-p i{display:block;height:100%;background:var(--sea);border-radius:3px}
@@ -457,7 +462,7 @@ const TYPES={
  forecast:{name:'Forecast',d:'The next few days.',opts:{days:5}},
  hourly:{name:'Next hours',d:'Temperature and rain by the hour.',opts:{hours:12}},
  calendar:{name:'Calendar',d:'What’s coming up from your calendars.',opts:{days:3,max:8,cals:''}},
- calview:{name:'Calendar views',d:'A day, work week, week or month grid, like Teams or Outlook. Switch views on the screen.',opts:{view:'Week',wk:'Monday',from:7,to:21,perday:3,cals:''}},
+ calview:{name:'Calendar views',d:'A month, week, work week or day grid, like Teams or Outlook. Switch views on the screen.',opts:{view:'Month',wk:'Monday',from:7,to:21,perday:3,cals:''}},
  todo:{name:'To-do list',d:'Your own list to tick on the screen, or a list from Google Tasks that you change on your phone.',opts:{list:''}},
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
@@ -492,6 +497,7 @@ const FIELDS={
  mail:[['max','Most messages shown','num',1,20],['subj','Show subjects','check']],
  world:[['zones','Places, as Name, Area/City; separated by ;','text']]
 };
+const seeVars=b=>b.see?`;--bo:${100-b.see}%;--bon:${(100-b.see)/100}`:'';
 const B=(type,x,y,w,h,o={},panel=true)=>({id:uid(),type,x,y,w,h,panel,opts:{...TYPES[type].opts,...o},when:{from:'',to:''}});
 const TPL={
  home:{name:'Home',d:'Clock, calendar and weather.',make:()=>[B('calendar',1,1,4,3,{days:2,max:4}),B('weather',9,1,4,2),B('clock',1,5,7,3,{},false),B('date',1,8,7,1,{},false),B('forecast',8,6,5,3)]},
@@ -507,7 +513,7 @@ const TPL={
  mirror:{name:'Clean',d:'White type on black, no boxes: time and weather up top, your days down the side.',look:'mirror',make:()=>[B('clock',1,1,5,2,{date:true},false),B('weather',8,1,5,2,{},false),B('calendar',1,3,4,6,{days:5,max:14},false),B('forecast',9,3,4,4,{days:5},false),B('greet',5,7,4,2,{},false)]},
  strip:{name:'Photo bar',d:'Your photos full screen, with the time, weather and what’s next in a bar along the bottom.',look:'strip',make:()=>[B('clock',1,7,3,2,{date:true},false),B('weather',4,7,3,2,{},false),B('calendar',7,7,6,2,{days:2,max:3},false)]},
  planner:{name:'Day planner',d:'A greeting, today’s events, your list and the weather, for a desk or bench.',make:()=>[B('greet',1,1,8,2,{},false),B('clock',9,1,4,2,{date:true},false),B('calendar',1,3,5,6,{days:2,max:12}),B('todo',6,3,3,6),B('weather',9,3,4,3),B('hourly',9,6,4,3,{hours:8})]},
- week:{name:'Week calendar',d:'A big week view you can switch to day, work week or month, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
+ week:{name:'Big calendar',d:'A big month view you can switch to week, work week or day, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
  flip:{name:'Flip clock',d:'A big old-style flip clock with seconds and the date, for a bedside or shelf.',make:()=>[B('flip',1,2,12,6,{date:true,secs:true},false)]},
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
@@ -534,6 +540,7 @@ const rkey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'abcdefg
 function migrate(c){if(!c.immich)c.immich={url:'',from:'random',album:'',albumName:'',count:40,refresh:60};
  if(!c.sp)c.sp={speaker:true,name:'Home dashboard'};
  for(const sc of c.screens){if(!sc.bgColor)sc.bgColor='#061a1c';if(!sc.bgFit)sc.bgFit='cover'}
+ if(!c.cvMonth){c.cvMonth=1;for(const sc of c.screens)for(const b of sc.blocks||[])if(b.type==='calview'&&b.opts&&b.opts.view==='Week')b.opts.view='Month'}
  if(!c.google)c.google={url:'',key:rkey()};if(!c.todos)c.todos=[];if(!c.cals)c.cals=[];return c}
 cfg=migrate(cfg);
 const save=()=>{LS.set('bd.cfg.v1',cfg);if(SRV)srvSave()};
@@ -793,7 +800,7 @@ const CV={},CVV=['Day','Work week','Week','Month'];
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dIdx=(d,a)=>Math.round((startDay(d)-a)/864e5);
 const cvCol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#5fc4b4';
-function cvState(b){const def=CVV.includes(b.opts.view)?b.opts.view:'Week';let st=CV[b.id];
+function cvState(b){const def=CVV.includes(b.opts.view)?b.opts.view:'Month';let st=CV[b.id];
  if(!st||st.def!==def||(Date.now()-st.at>5*6e4&&(st.view!==def||st.off)))st=CV[b.id]={def,view:def,off:0,at:Date.now()};return st}
 function cvTap(id,k,v){const el=$(`#stage .blk[data-id="${id}"]`),b=el&&blockOf(el);if(!b)return;const st=cvState(b);st.at=Date.now();
  if(k==='view'&&CVV.includes(v)){st.view=v;st.off=0}else if(k==='day'&&/^-?\d+$/.test(v||'')){st.view='Day';st.off=+v}else if(k==='prev')st.off--;else if(k==='next')st.off++;else if(k==='today')st.off=0;fillBlock(el)}
@@ -965,7 +972,7 @@ R.spotify=b=>{const pl=spPlace(),lbl='<div class="lbl">Now playing</div>';
  if(!spTok())return lbl+`<div class="sp-e">${SPST.err?`<span class="sp-err">${esc(SPST.err)}</span>`:''}<button type="button" class="sp-go" data-sp="login">Sign in to Spotify</button></div>`;
  const p=SPST.pl,it=p&&p.item,dev=p&&p.device,o=b.opts;
  const list=SPST.open?`<div class="sp-list"><div class="lbl">Play on<small><button type="button" class="sp-dev" data-sp="close">Close</button></small></div>${SPST.devs?SPST.devs.length?SPST.devs.map(d=>`<button type="button" class="${d.is_active?'on':''}" data-sp="to" data-v="${esc(d.id)}">${esc(d.name)} · ${esc(d.type)}</button>`).join(''):'<span class="muted">No speakers are awake. Open Spotify on your phone or computer, or turn on this screen as a speaker in Admin, Spotify.</span>':'<span class="muted">Looking for speakers…</span>'}</div>`:'';
- const devBtn=`<button type="button" class="sp-dev" data-sp="dev" aria-label="Choose where it plays">${dev?esc(dev.name):'Pick a speaker'} ▾</button>`;
+ const devBtn=`<button type="button" class="sp-dev" data-sp="dev" aria-label="Playing on ${dev?esc(dev.name):'no speaker'}. Choose where it plays" title="${dev?esc(dev.name):'Pick a speaker'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${dev?esc(dev.name):'Pick a speaker'} ▾</button>`;
  if(!it)return `<div class="sp"><div class="sp-m"><div class="lbl">Now playing<small>${devBtn}</small></div><div class="sp-e">${SPST.err?`<span class="sp-err">${esc(SPST.err)}</span>`:p?'Spotify is paused with nothing loaded.':'Nothing is playing. Start something on your phone, or tap the speaker button to pick where it plays.'}${SPST.dev?'<button type="button" class="sp-go" data-sp="here">Play on this screen</button>':''}</div></div>${list}</div>`;
  const img=o.art&&((it.album&&it.album.images)||it.images||(it.show&&it.show.images)||[])[0];
  const who=it.artists?it.artists.map(a=>a.name).join(', '):it.show?it.show.name:'';
@@ -1114,7 +1121,7 @@ function renderBg(s){const mode=s.bg||'scene',ph=BGPHOTO(mode)?bgPool(s):[],useP
 let shown=null;
 const stage=$('#stage');
 function renderStage(force){const s=activeScreen();if(!force&&shown===s.id)return;shown=s.id;
- stage.innerHTML=s.blocks.filter(b=>TYPES[b.type]).map(b=>`<section class="blk t-${b.type}${b.panel?' panel':''}${b.type==='clock'?' ':''}" data-id="${b.id}" data-name="${esc(TYPES[b.type].name)}" style="grid-area:${b.y}/${b.x}/span ${b.h}/span ${b.w}"></section>`).join('');
+ stage.innerHTML=s.blocks.filter(b=>TYPES[b.type]).map(b=>`<section class="blk t-${b.type}${b.panel?' panel':''}${b.see?' bo':''}" data-id="${b.id}" data-name="${esc(TYPES[b.type].name)}" style="grid-area:${b.y}/${b.x}/span ${b.h}/span ${b.w}${seeVars(b)}"></section>`).join('');
  for(const el of $$('.blk',stage))fillBlock(el);
  $('#sname').textContent=s.name;setLook(s);renderBg(s);flashBar();applyWhen();startPhotos();
 }
@@ -1253,7 +1260,7 @@ P.Widgets=()=>{const s=curScreen(),b=s.blocks.find(x=>x.id===sel);
    else if(kind==='list'){const gl=gTaskLists();h+=fld(l,`<select id="o_${k}"><optgroup label="Your lists">${cfg.todos.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>${gOn()?`<optgroup label="Google Tasks">${gl.length?gl.map(t=>`<option value="gt:${esc(t.id)}" ${'gt:'+t.id===v?'selected':''}>${esc(t.name)}</option>`).join(''):`<option value="gt:" ${v==='gt:'?'selected':''}>Google Tasks (first list)</option>`}</optgroup>`:''}</select>`);if(!gOn())h+='<p>To show a list from Google Tasks, connect Google in the Google section first.</p>';else if(!gl.length&&data.g&&!data.g.tasks)h+='<p>Your Google script is older than Google Tasks. Copy the new scripts in the Google section and deploy a new version.</p>'}
    else if(kind==='cals'){const all=[...cfg.cals,...gcals()];h+=all.length?`<p>Calendars shown (none ticked shows all)</p>`+all.map(c=>`<label class="ck"><input type="checkbox" data-cal="${c.id}" ${String(v).split(',').includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join(''):'<p>Add calendars in the Calendars or Google section.</p>'}
    else h+=fld(l,inp('o_'+k,v))}
-  h+=chk('bPanel',b.panel,'Dark box behind it')+`<p>Only show between these times (leave empty to always show)</p><div class="g2">${fld('From',inp('wFrom',b.when.from,'time'))}${fld('To',inp('wTo',b.when.to,'time'))}</div>`}
+  h+=chk('bPanel',b.panel,'Dark box behind it')+(b.panel?fld(`See-through (<b id="bSeeV">${b.see||0}%</b>)`,`<input id="bSee" type="range" min="0" max="100" step="5" value="${b.see||0}" aria-label="How see-through the box is">`)+'<p>0% is the normal box, 100% is fully clear.</p>':'')+`<p>Only show between these times (leave empty to always show)</p><div class="g2">${fld('From',inp('wFrom',b.when.from,'time'))}${fld('To',inp('wTo',b.when.to,'time'))}</div>`}
  else h+=`<p class="status">${s.blocks.length?'Nothing picked yet.':'This screen has no widgets yet. Add one below.'}</p>`;
  return h+`<h3 id="addG">Add a widget</h3><p>New widgets go into the first empty space. Move them with the buttons above, or drag them on the screen.</p><div class="cards">${Object.entries(TYPES).map(([k,t])=>`<button type="button" class="card" data-a="addb" data-k="${k}"><b>${t.name}</b><small>${t.d}</small></button>`).join('')}</div>`};
 P.Background=()=>{const s=curScreen(),m=s.bg||'scene',ph=BGPHOTO(m),np=bgPool(s).length;
@@ -1474,7 +1481,8 @@ pb.addEventListener('change',async e=>{const t=e.target,id=t.id,s=curScreen(),b=
  else if(id==='lOn')cfg.loop.on=t.checked,loopAt=Date.now(),re=true,rp=true;else if(id==='lSecs')cfg.loop.secs=num(t.value,5,86400,60);
  else if(b&&id.startsWith('o_')){const k=id.slice(2),f=(FIELDS[b.type]||[]).find(x=>x[0]===k);b.opts[k]=t.type==='checkbox'?t.checked:f&&f[2]==='num'?num(t.value,f[3],f[4],TYPES[b.type].opts[k]):t.value;re=true;if(f&&f[2]==='select')rp=true}
  else if(b&&t.dataset.cal){b.opts.cals=$$('[data-cal]',pb).filter(x=>x.checked).map(x=>x.dataset.cal).join(',');re=true}
- else if(b&&id==='bPanel')b.panel=t.checked,re=true;
+ else if(b&&id==='bPanel')b.panel=t.checked,re=true,rp=true;
+ else if(b&&id==='bSee'){b.see=num(t.value,0,100,0);re=true}
  else if(b&&id==='wFrom')b.when.from=t.value,re=true;else if(b&&id==='wTo')b.when.to=t.value,re=true;
  else if(id==='pName')cfg.place.name=t.value,paint(['weather','hourly']);
  else if(id==='pLat'||id==='pLon'){cfg.place[id==='pLat'?'lat':'lon']=num(t.value,-180,180,0);save();loadWx()}
@@ -1493,7 +1501,7 @@ pb.addEventListener('change',async e=>{const t=e.target,id=t.id,s=curScreen(),b=
  else if(id==='phFile'||id==='phDir'){const st=$('#phStat'),fs=[...t.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));let n=0;for(const f of fs){st.textContent=`Adding photo ${++n} of ${fs.length}…`;const blob=await shrink(f);if(blob){if(SRV){const r=await srv('/api/photos',{method:'PUT',body:blob,headers:{'Content-Type':'image/jpeg','x-name':encodeURIComponent(f.name.slice(0,80))}});if(!r.ok){st.textContent='The server didn’t take that photo (error '+r.status+').';break}}else await dbPut({id:uid(),name:f.name,blob})}}await loadPhotos();rp=true}
  save();if(re)renderStage(true);if(rp)renderPanel();
 });
-pb.addEventListener('input',e=>{const t=e.target;if(t.id==='css'){cfg.css=t.value;applyCss();save()}else if(t.id==='nLv'){cfg.night.level=+t.value;save();const was=wakeUntil;wakeUntil=0;$('#dim').style.opacity=cfg.night.level;clearTimeout(pb._lv);pb._lv=setTimeout(()=>{wakeUntil=was;night()},1500)}});
+pb.addEventListener('input',e=>{const t=e.target;if(t.id==='bSee'){const b=curScreen().blocks.find(x=>x.id===sel);if(!b)return;b.see=num(t.value,0,100,0);const v=$('#bSeeV');if(v)v.textContent=b.see+'%';const el=stage.querySelector(`[data-id="${b.id}"]`);if(el){el.classList.toggle('bo',!!b.see);el.style.removeProperty('--bo');el.style.removeProperty('--bon');if(b.see){el.style.setProperty('--bo',(100-b.see)+'%');el.style.setProperty('--bon',String((100-b.see)/100))}}save();return}if(t.id==='css'){cfg.css=t.value;applyCss();save()}else if(t.id==='nLv'){cfg.night.level=+t.value;save();const was=wakeUntil;wakeUntil=0;$('#dim').style.opacity=cfg.night.level;clearTimeout(pb._lv);pb._lv=setTimeout(()=>{wakeUntil=was;night()},1500)}});
 pb.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ti!=null){e.preventDefault();addItem(+e.target.dataset.ti)}});
 function addItem(li){const el=$('#ti'+li),v=el&&el.value.trim();if(!v)return;cfg.todos[li].items.push({t:v,d:false});save();paint(['todo']);renderPanel();const n=$('#ti'+li);n&&n.focus()}
 const COLORS=['#5fc4b4','#ff8766','#f4d58d','#8fb6ff','#e39ae0','#9be38f'];const pickColor=()=>COLORS[cfg.cals.length%COLORS.length];

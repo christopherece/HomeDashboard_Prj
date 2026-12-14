@@ -118,7 +118,26 @@ button{cursor:pointer}
 
 /* photos */
 .blk.t-photos{padding:0}
-.t-photos img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+.t-photos .ph{position:absolute;inset:0;overflow:hidden;border-radius:inherit;backface-visibility:hidden;animation-duration:1.2s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-fill-mode:both}
+.t-photos .ph img{display:block;width:100%;height:100%}
+.t-photos .ph.dr img{animation:phDrift 24s ease-in-out infinite alternate}
+.t-photos .in-fade{animation-name:phFadeIn}
+.t-photos .in-slide{animation-name:phSlideIn}.t-photos .out-slide{animation-name:phSlideOut}
+.t-photos .in-zoom{animation-name:phZoomIn}.t-photos .out-zoom{animation-name:phZoomOut}
+.t-photos .in-blur{animation-name:phBlurIn}
+.t-photos .ct.out-fade,.t-photos .ct.out-blur{animation-name:phFadeOut}
+.t-photos .in-flip{animation-name:phFlipIn;animation-duration:.6s;animation-delay:.6s;animation-timing-function:ease-out}.t-photos .out-flip{animation-name:phFlipOut;animation-duration:.6s;animation-timing-function:ease-in}
+@keyframes phFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes phFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes phSlideIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes phSlideOut{from{transform:none}to{transform:translateX(-35%);opacity:.3}}
+@keyframes phZoomIn{from{transform:scale(1.18);opacity:0}to{transform:none;opacity:1}}
+@keyframes phZoomOut{from{transform:none;opacity:1}to{transform:scale(.9);opacity:0}}
+@keyframes phBlurIn{from{filter:blur(24px) brightness(1.3);opacity:0}to{filter:none;opacity:1}}
+@keyframes phFlipIn{from{transform:perspective(1200px) rotateY(-90deg)}to{transform:perspective(1200px) rotateY(0)}}
+@keyframes phFlipOut{from{transform:perspective(1200px) rotateY(0)}to{transform:perspective(1200px) rotateY(90deg)}}
+@keyframes phDrift{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+@media (prefers-reduced-motion:reduce){.t-photos .ph{animation-name:none!important}.t-photos .in-fade{animation-name:phFadeIn!important}.t-photos .ph.dr img{animation:none}}
 .t-photos .empty{margin:auto;text-align:center;color:var(--soft);padding:20px;font-size:clamp(14px,5cqh,22px)}
 .t-photos .empty svg{width:min(40cqh,40cqw);display:block;margin:0 auto 10px}
 
@@ -513,7 +532,7 @@ const TYPES={
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
  tvremote:{name:'TV remote',d:'Arrows, OK, Back, Home, volume and play for your Google TV. Needs the home server version.',opts:{vol:true,media:true,apps:'YouTube, https://www.youtube.com; Netflix, https://www.netflix.com/title'}},
- photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'Same as the background'}},
+ photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'Same as the background',fx:'Fade',drift:true}},
  mail:{name:'Inbox',d:'Unread Gmail.',opts:{max:6,subj:true}},
  media:{name:'Video and music',d:'A YouTube or Spotify player, with big YouTube and Stremio buttons while nothing plays.',opts:{kind:'YouTube',url:'',loop:true,mute:true,apps:'YouTube, https://www.youtube.com; Stremio, https://web.stremio.com'}},
  launch:{name:'App buttons',d:'Big buttons that open apps and sites.',opts:{links:'YouTube, https://www.youtube.com; Spotify, https://open.spotify.com; Stremio, https://web.stremio.com'}},
@@ -533,7 +552,7 @@ const FIELDS={
  calendar:[['days','Days ahead','num',1,31],['max','Most events shown','num',1,40],['cals','Calendars','cals']],
  calview:[['view','Starts on this view','select',['Day','Work week','Week','Month']],['wk','Week starts on','select',['Monday','Sunday']],['from','Day starts at (hour, 0 to 23)','num',0,23],['to','Day ends at (hour, 1 to 24)','num',1,24],['perday','Events shown in each month day','num',1,8],['cals','Calendars','cals']],
  todo:[['list','List (yours, or from Google Tasks)','list']],
- photos:[['source','Photos from','select',['Same as the background','This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
+ photos:[['source','Photos from','select',['Same as the background','This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['fx','How photos change','select',['Fade','Slide','Zoom','Blur','Flip','Mix']],['drift','Slow zoom while each photo shows','check'],['shuffle','Shuffle','check']],
  timer:[['label','Name','text']],
  spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
  tvremote:[['vol','Show volume buttons','check'],['media','Show play, rewind and fast forward','check'],['apps','App buttons, as Name, link; separated by ; (leave empty for none)','text']],
@@ -588,7 +607,7 @@ const rkey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'abcdefg
 function migrate(c){if(!c.immich)c.immich={url:'',from:'random',album:'',albumName:'',count:40,refresh:60};
  if(!c.sp)c.sp={speaker:true,name:'Home dashboard'};
  for(const sc of c.screens){if(!sc.bgColor)sc.bgColor='#061a1c';if(!sc.bgFit)sc.bgFit='cover'}
- for(const sc of c.screens)for(const b of sc.blocks||[])if(b.type==='media'&&b.opts&&b.opts.apps===undefined)b.opts.apps=TYPES.media.opts.apps;
+ for(const sc of c.screens)for(const b of sc.blocks||[]){if(b.type==='media'&&b.opts&&b.opts.apps===undefined)b.opts.apps=TYPES.media.opts.apps;if(b.type==='photos'&&b.opts&&b.opts.fx===undefined){b.opts.fx='Fade';b.opts.drift=true}}
  if(!c.cvMonth){c.cvMonth=1;for(const sc of c.screens)for(const b of sc.blocks||[])if(b.type==='calview'&&b.opts&&b.opts.view==='Week')b.opts.view='Month'}
  if(!c.google)c.google={url:'',key:rkey()};if(!c.todos)c.todos=[];if(!c.cals)c.cals=[];return c}
 cfg=migrate(cfg);
@@ -1238,7 +1257,7 @@ const LOOKS=[['','Boxes','Each widget on its own soft card. Good over any backgr
 function setLook(s){const lk=LOOKS.some(l=>l[0]===s.look)?s.look:'';for(const [k] of LOOKS)if(k)document.body.classList.toggle('look-'+k,lk===k)}
 const blockOf=el=>{const s=cfg.screens.find(x=>x.id===shown);return s&&s.blocks.find(b=>b.id===el.dataset.id)};
 function fillBlock(el){const b=blockOf(el);if(!b)return;el.classList.toggle('sel',editing&&sel===b.id);
- if(b.type==='photos'){const keep=$$('img',el);el.innerHTML=R.photos(b);keep.forEach(i=>el.appendChild(i))}
+ if(b.type==='photos'){const keep=$$('.ph',el);el.innerHTML=R.photos(b);keep.forEach(i=>el.appendChild(i))}
  else el.innerHTML=(R[b.type]?R[b.type](b,new Date()):'')||'';
  if(editing)el.insertAdjacentHTML('beforeend',`<div class="wbx"><button type="button" data-bx="set">Change</button><button type="button" class="x" data-bx="del" aria-label="Remove ${esc(TYPES[b.type].name)}">×</button></div><div class="rz" aria-hidden="true"></div>`)}
 function paint(types){for(const el of $$('.blk',stage)){const b=blockOf(el);if(b&&types.includes(b.type))fillBlock(el)}}
@@ -1246,11 +1265,18 @@ function applyWhen(){const n=new Date();for(const el of $$('.blk',stage)){const 
 
 /* photos slideshow */
 let phTimers=[];
+const PHFX=['fade','slide','zoom','blur','flip'];
+const phFx=b=>{if(REDUCED)return 'fade';const f=String(b.opts.fx||'Fade').toLowerCase();return PHFX.includes(f)?f:PHFX[Math.floor(Math.random()*PHFX.length)]};
 function startPhotos(){phTimers.forEach(clearInterval);phTimers=[];
  for(const el of $$('.blk.t-photos',stage)){const b=blockOf(el),ph=b?wpool(b):[];if(!b||!ph.length)continue;
   let order=ph.map((_,i)=>i);if(b.opts.shuffle)shuffle(order);let i=0;
-  const show=()=>{const p=ph[order[i%order.length]];i++;if(!p)return;const img=new Image();img.alt='';img.style.objectFit=b.opts.fit||'cover';img.style.opacity=0;img.src=p.url;img.onload=()=>{el.prepend(img);requestAnimationFrame(()=>{img.style.opacity=1;const old=$$('img',el).slice(1);setTimeout(()=>old.forEach(o=>o.remove()),1400)})}};
-  $$('img',el).forEach(o=>o.remove());show();phTimers.push(setInterval(show,Math.max(5,+b.opts.secs||30)*1000))}}
+  const show=()=>{const p=ph[order[i%order.length]];i++;if(!p)return;const img=new Image();img.alt='';img.style.objectFit=b.opts.fit||'cover';
+   img.onload=()=>{if(!el.isConnected)return;const old=$$('.ph',el),fx=phFx(b),box=document.createElement('div');
+    box.className='ph'+(b.opts.drift!==false&&!REDUCED?' dr':'')+(b.opts.fit==='contain'?' ct':'');box.appendChild(img);
+    if(old.length){box.classList.add('in-'+fx);old.forEach(o=>{o.className=o.className.replace(/ (in|out)-\w+/g,'')+' out-'+fx})}
+    el.insertBefore(box,el.querySelector('.wbx'));
+    setTimeout(()=>{old.forEach(o=>o.remove());box.classList.remove('in-'+fx)},1500)};img.src=p.url};
+  $$('.ph',el).forEach(o=>o.remove());show();phTimers.push(setInterval(show,Math.max(5,+b.opts.secs||30)*1000))}}
 
 /* ---------- ticking ---------- */
 let lastMin=-1;

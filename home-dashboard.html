@@ -245,7 +245,14 @@ ol.steps{padding-left:1.3em;margin:6px 0;color:#cfe0db;font-size:15px}ol.steps l
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
 
 /* toolbar */
-#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;transition:opacity .4s;z-index:5}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:8px;transition:opacity .4s;z-index:5}
+#bMenu{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 90px);opacity:0;transform:translateX(14px) scale(.96);transform-origin:right bottom;pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+#bar.open #bMenu,#bar.editing #bMenu{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s,transform .2s}
+#bar #bCog{width:52px;min-height:52px;height:52px;padding:0;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bCog svg{width:26px;height:26px;transition:transform .35s ease}
+#bar.open #bCog svg,#bar.editing #bCog svg{transform:rotate(60deg)}
+#bar.open #bCog,#bar.editing #bCog{background:var(--acc);color:#1a0d08;border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){#bMenu,#bCog svg{transition:none}}
 #bar.off{opacity:0;pointer-events:none}
 #bar button,.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#0e3034;color:#eaf2ee;font-weight:500}
 #bar button.on{background:var(--acc);color:#1a0d08;border-color:var(--acc)}
@@ -384,12 +391,15 @@ pre.code{white-space:pre;overflow:auto;margin:6px 0}
 <div id="dim" data-own></div>
 <div id="sname" data-own></div>
 <div id="bar" data-own>
+ <div id="bMenu" role="group" aria-label="Options">
  <button id="bAdd" class="ed" type="button">Add widget</button>
  <button id="bBg" class="ed" type="button">Background</button>
  <button id="bEdit" type="button">Edit layout</button>
  <button id="bNext" class="ne" type="button">Next screen</button>
  <button id="bFull" class="ne" type="button">Full screen</button>
  <button id="bSet" type="button">Admin</button>
+ </div>
+ <button id="bCog" type="button" aria-label="Options" aria-expanded="false" aria-controls="bMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="cogHole"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="3.1" fill="#000"/></mask><g mask="url(#cogHole)" fill="currentColor"><circle cx="12" cy="12" r="7.3"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.38 3.38"/></g></svg></button>
 </div>
 <aside id="panel" aria-label="Admin" data-own>
  <header><h2>Admin</h2><span id="pSub" class="psub"></span><button class="btn pri" id="pClose" type="button">Back to dashboard</button></header>
@@ -1117,7 +1127,12 @@ function night(){const N=cfg.night,on=N.on&&inWindow(N.from,N.to)&&Date.now()>wa
 
 /* toolbar */
 let barT=0;
-function flashBar(){$('#bar').classList.remove('off');$('#sname').classList.remove('off');clearTimeout(barT);if(!editing&&!$('#panel').classList.contains('open'))barT=setTimeout(()=>{$('#bar').classList.add('off');$('#sname').classList.add('off')},4000)}
+function flashBar(){$('#bar').classList.remove('off');$('#sname').classList.remove('off');clearTimeout(barT);if(!editing&&!$('#panel').classList.contains('open'))barT=setTimeout(()=>{setMenu(false);$('#bar').classList.add('off');$('#sname').classList.add('off')},$('#bar').classList.contains('open')?8000:4000)}
+function setMenu(on){$('#bar').classList.toggle('open',on);$('#bCog').setAttribute('aria-expanded',on||editing?'true':'false');$('#bCog').title=on?'Close options':'Options'}
+$('#bCog').onclick=()=>{if(editing){toast('Press Done editing when you have finished.');return}setMenu(!$('#bar').classList.contains('open'));flashBar()};
+$('#bMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bNext'&&b.id!=='bEdit')setMenu(false)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#bar')&&!e.target.closest('#panel'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#bar').classList.contains('open')){setMenu(false);$('#bCog').focus()}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel')){if(cfg.night.on&&inWindow(cfg.night.from,cfg.night.to)&&Date.now()>wakeUntil){wakeUntil=Date.now()+30000;night();setTimeout(night,30500)}flashBar()}},true);
 document.addEventListener('mousemove',flashBar);
 $('#bSet').onclick=()=>openPanel(editing?'Widgets':null);
@@ -1129,7 +1144,7 @@ function showScreen(sc){manual={id:sc.id,until:Date.now()+10*6e4};if(!cfg.loop.o
 $('#bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#bFull').textContent='Press F11'}};
 document.addEventListener('fullscreenchange',()=>{$('#bFull').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 $('#bEdit').onclick=()=>setEdit(!editing);
-function setEdit(on){if(on&&needPin(()=>setEdit(true)))return;editing=on;if(on){const s=activeScreen();cfg.current=s.id;adm=s.id;manual=null;save()}else sel=null;$('#bEdit').classList.toggle('on',on);$('#bEdit').textContent=on?'Done editing':'Edit layout';$('#bar').classList.toggle('editing',on);stage.classList.toggle('edit',on);renderStage(true);flashBar();if(on)toast('Drag a widget to move it, pull its corner to resize, or use its buttons.')}
+function setEdit(on){if(on&&needPin(()=>setEdit(true)))return;editing=on;if(on){const s=activeScreen();cfg.current=s.id;adm=s.id;manual=null;save()}else sel=null;$('#bEdit').classList.toggle('on',on);$('#bEdit').textContent=on?'Done editing':'Edit layout';$('#bar').classList.toggle('editing',on);if(!on)setMenu(false);$('#bCog').setAttribute('aria-expanded',on?'true':'false');stage.classList.toggle('edit',on);renderStage(true);flashBar();if(on)toast('Drag a widget to move it, pull its corner to resize, or use its buttons.')}
 
 /* to-do ticking on the screen */
 stage.addEventListener('click',e=>{if(editing){if(e.target.closest('a'))e.preventDefault();const bx=e.target.closest('[data-bx]');if(bx){const el=bx.closest('.blk'),b=el&&blockOf(el);if(!b)return;adm=shown;if(bx.dataset.bx==='del')removeBlock(curScreen(),b.id);else{sel=b.id;openPanel('Widgets')}}return}

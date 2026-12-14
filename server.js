@@ -1,12 +1,14 @@
 'use strict';
 // Home dashboard server: serves the page, keeps settings and photos in DATA_DIR,
-// protects Admin with a PIN, and reads Immich, Google and calendar links for the browsers.
+// protects Admin with a PIN, reads Immich, Google and calendar links for the browsers,
+// and works a Google TV remote on the home network (tv-remote.js).
 // No dependencies beyond Node 20+.
 const http = require('http');
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const crypto = require('crypto');
+const tvRemote = require('./tv-remote.js');
 
 const PORT = +process.env.PORT || 8080;
 const DATA = process.env.DATA_DIR || '/data';
@@ -36,6 +38,7 @@ if (!secrets.signing) {
   fs.writeFileSync(SECRET_FILE, JSON.stringify(secrets), { mode: 0o600 });
 }
 let store = readJSON(CFG_FILE, { v: 0, cfg: null });
+const tv = tvRemote.create(path.join(DATA, 'tv.json'), { pairPort: process.env.TV_PAIR_PORT, remotePort: process.env.TV_REMOTE_PORT });
 
 const token = () => crypto.createHmac('sha256', secrets.signing).update('admin:' + PIN).digest('hex');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -68,7 +71,7 @@ function keepPrivate(next, prev) {
   for (const cal of next.cals || []) delete cal.srv;
   return next;
 }
-const has = () => ({ immich: !!secrets.immich });
+const has = () => ({ immich: !!secrets.immich, tv: tv.paired() });
 
 // Live updates for open screens.
 const clients = new Set();
@@ -191,6 +194,19 @@ async function handle(req, res) {
     await writeJSON(SECRET_FILE, secrets);
     broadcast({ immich: !!secrets.immich });
     return send(res, 200, { has: has() });
+  }
+  // Google TV remote: only devices unlocked with the PIN can use or pair it.
+  if (p === '/api/tv' || p.startsWith('/api/tv/')) {
+    if (!authed(req)) return send(res, 401, { error: 'pin' });
+    if (p === '/api/tv' && req.method === 'GET') return send(res, 200, tv.status());
+    if (p === '/api/tv' && req.method === 'DELETE') { tv.forget(); broadcast({ tv: false }); return send(res, 200, tv.status()); }
+    if (req.method === 'POST' && ['/api/tv/pair', '/api/tv/code', '/api/tv/key', '/api/tv/app'].includes(p)) {
+      const j = await readJSONBody(req);
+      const r = p === '/api/tv/pair' ? await tv.startPairing(j.host) : p === '/api/tv/code' ? await tv.finishPairing(j.code) : p === '/api/tv/key' ? await tv.key(j.key) : await tv.app(j.link);
+      if (p === '/api/tv/code' && r.ok) broadcast({ tv: true });
+      return send(res, 200, { ...r, status: tv.status() });
+    }
+    return send(res, 404, { error: 'not found' });
   }
   if (p.startsWith('/api/immich/')) return immich(req, res, p.slice('/api/immich'.length) + url.search);
   if (p === '/api/google' && req.method === 'GET') {

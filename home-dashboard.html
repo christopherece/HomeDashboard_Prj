@@ -372,6 +372,40 @@ pre.code{white-space:pre;overflow:auto;margin:6px 0}
 .t-spotify .sp-err{font-size:13px;color:#ffb19f}
 .t-spotify .sp-e{margin:auto;text-align:center;color:var(--soft);padding:12px;font-size:clamp(14px,6cqh,22px);display:flex;flex-direction:column;gap:10px;align-items:center}
 .t-spotify .sp-e .sp-go{padding:0 20px}
+.t-tvremote .tv{--r:clamp(40px,10cqh,66px);display:flex;flex-direction:column;height:100%;gap:clamp(6px,1.6cqmin,12px)}
+.t-tvremote .lbl small{display:flex;align-items:center;gap:8px;min-width:0}
+.t-tvremote .tv-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-tvremote .tv-s.ok{color:var(--sea)}.t-tvremote .tv-s.bad{color:#ffb19f}
+.t-tvremote .tv-pw{flex:none;width:clamp(34px,9cqmin,48px);height:clamp(34px,9cqmin,48px);border-radius:50%;border:0;background:rgba(234,242,238,.12);color:#ffb19f;display:grid;place-items:center;padding:0}
+.t-tvremote .tv-pw svg{width:60%;height:60%}
+.t-tvremote .tv-err{font-size:13px;color:#ffb19f}
+.t-tvremote .tv-b{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,2.2cqmin,16px);justify-content:center}
+.t-tvremote .tv-pad{--pad:max(110px,min(92cqw,calc(100cqh - 72px - var(--k)*(var(--r) + 10px))));position:relative;width:var(--pad);height:var(--pad);flex:none;align-self:center;border-radius:50%;background:rgba(234,242,238,.08);box-shadow:inset 0 0 0 1px rgba(234,242,238,.08)}
+.t-tvremote .tv-pad button{position:absolute;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;border-radius:40%;touch-action:none;-webkit-user-select:none;user-select:none}
+.t-tvremote .tv-pad svg{width:46%;height:46%}
+.t-tvremote .tv-pad .u{left:32%;top:2%;width:36%;height:28%}.t-tvremote .tv-pad .u svg{transform:rotate(-90deg)}
+.t-tvremote .tv-pad .d{left:32%;bottom:2%;width:36%;height:28%}.t-tvremote .tv-pad .d svg{transform:rotate(90deg)}
+.t-tvremote .tv-pad .l{top:32%;left:2%;width:28%;height:36%}.t-tvremote .tv-pad .l svg{transform:rotate(180deg)}
+.t-tvremote .tv-pad .r{top:32%;right:2%;width:28%;height:36%}
+.t-tvremote .tv-pad .ok{left:32%;top:32%;width:36%;height:36%;border-radius:50%;background:var(--sea);color:#04201c;font:inherit;font-weight:700;font-size:calc(var(--pad)*.1)}
+.t-tvremote .tv-pad button:active,.t-tvremote .tv-pad button.hit{background:rgba(234,242,238,.16)}
+.t-tvremote .tv-pad .ok:active,.t-tvremote .tv-pad .ok.hit{background:var(--sea);filter:brightness(1.2)}
+.t-tvremote .tv-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-tvremote .tv-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.t-tvremote .tv-row button,.t-tvremote .tv-go{height:var(--r);min-width:0;border-radius:14px;border:0;background:rgba(234,242,238,.12);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font:inherit;font-weight:600;font-size:clamp(13px,4cqmin,18px);touch-action:manipulation;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.t-tvremote .tv-row button svg{width:1.4em;height:1.4em;flex:none;fill:currentColor}
+.t-tvremote .tv-row button.go{background:var(--sea);color:#04201c}
+.t-tvremote .tv-row button.hit,.t-tvremote .tv-row button:active{filter:brightness(1.35)}
+.t-tvremote .tv-apps button{font-size:clamp(12px,3.6cqmin,16px)}
+.t-tvremote .tv-e{margin:auto;text-align:center;color:var(--soft);padding:12px;font-size:clamp(14px,5cqmin,20px);display:flex;flex-direction:column;gap:12px;align-items:center}
+.t-tvremote .tv-go{height:auto;min-height:44px;padding:0 20px;background:var(--sea);color:#04201c}
+@container (min-aspect-ratio:5/4){
+ .t-tvremote .tv{--r:clamp(36px,calc((100cqh - 64px)/var(--k) - 10px),66px)}
+ .t-tvremote .tv-b{flex-direction:row;align-items:center}
+ .t-tvremote .tv-pad{--pad:max(100px,min(50cqw,calc(100cqh - 64px)))}
+ .t-tvremote .tv-side{flex:1}
+}
+@container (max-width:260px){.t-tvremote .tv-row button span{display:none}}
 .t-spotify .sp-list{position:absolute;inset:0;background:rgba(4,22,24,.96);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;z-index:2}
 .t-spotify .sp-list button{min-height:48px;border-radius:12px;border:0;background:rgba(234,242,238,.1);color:var(--ink);font:inherit;text-align:left;padding:0 14px}
 .t-spotify .sp-list button.on{background:var(--sea);color:#04201c}
@@ -466,6 +500,7 @@ const TYPES={
  todo:{name:'To-do list',d:'Your own list to tick on the screen, or a list from Google Tasks that you change on your phone.',opts:{list:''}},
  timer:{name:'Kitchen timer',d:'Tap to add minutes. It beeps when done.',opts:{label:'Timer'}},
  spotify:{name:'Now playing',d:'Spotify on any of your speakers, with play, skip and volume.',opts:{art:true,vol:true}},
+ tvremote:{name:'TV remote',d:'Arrows, OK, Back, Home, volume and play for your Google TV. Needs the home server version.',opts:{vol:true,media:true,apps:'YouTube, https://www.youtube.com; Netflix, https://www.netflix.com/title'}},
  photos:{name:'Photos',d:'A slideshow in a box.',opts:{secs:30,fit:'cover',shuffle:true,source:'Same as the background'}},
  mail:{name:'Inbox',d:'Unread Gmail.',opts:{max:6,subj:true}},
  media:{name:'Video and music',d:'A YouTube or Spotify player.',opts:{kind:'YouTube',url:'',loop:true,mute:true}},
@@ -489,6 +524,7 @@ const FIELDS={
  photos:[['source','Photos from','select',['Same as the background','This device','Immich','Both']],['secs','Seconds per photo (5 or more)','num',5,86400],['fit','Fit','select',['cover','contain']],['shuffle','Shuffle','check']],
  timer:[['label','Name','text']],
  spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
+ tvremote:[['vol','Show volume buttons','check'],['media','Show play, rewind and fast forward','check'],['apps','App buttons, as Name, link; separated by ; (leave empty for none)','text']],
  note:[['text','Text','area']],
  greet:[['name','Name to greet (leave empty for none)','text'],['msgs','Messages, one on each line','area'],['mins','Minutes before the message changes','num',1,1440]],
  countdown:[['label','Label','text'],['date','Date','date']],
@@ -965,6 +1001,57 @@ const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+pad(t%60
 function spTickBar(){if(!SPST.pl||!SPST.pl.is_playing)return;const [a,d]=spProgress();for(const el of $$('.blk.t-spotify',stage)){const i=$('.sp-p i',el),t=$('.sp-tm span',el);if(i&&d)i.style.width=(a/d*100).toFixed(2)+'%';if(t)t.textContent=mmss(a)}
  if(d&&a>=d&&Date.now()-SPST.at>1500)spPoll()}
 const IC={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+/* ---------- Google TV remote (the home server talks to the TV) ---------- */
+const TVST={st:null,err:'',sig:'',host:'',again:false,busy:false};
+const TVI={ch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M5 12h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+ power:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.5a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ rew:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg>',
+ ff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg>',
+ pp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l9-7zM14 5h3v14h-3zM19 5h3v14h-3z"/></svg>',
+ vdn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 12h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ vup:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 12h6M18 9v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+const TVAPP=/^(https?:\/\/[^\s"'<>]+|market:\/\/launch\?id=[A-Za-z0-9._]+)$/;
+const tvApps=b=>String(b.opts.apps||'').split(';').map(x=>{const i=x.indexOf(',');return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(x=>x&&x[0]&&TVAPP.test(x[1])).slice(0,6);
+function tvText(){const s=TVST.st;if(!SRV)return 'Needs the home server version.';if(!s)return 'Checking the TV…';
+ if(!s.paired)return s.pairing?'The TV is showing a code. Type it below.':'Not paired yet.';
+ if(s.state==='ready')return 'Paired with the TV at '+s.host+'. Connected'+(s.on===false?', and the TV is in standby.':'.');
+ if(s.state==='connecting')return 'Paired with the TV at '+s.host+'. Connecting…';
+ return s.msg||'Can’t reach the TV.'}
+R.tvremote=b=>{const lbl=t=>`<div class="lbl">TV${t||''}</div>`;
+ if(!SRV)return lbl()+'<div class="tv-e">The TV remote works with the home server version, because the server talks to the TV on your home network.</div>';
+ if(!SRV.auth)return lbl()+'<div class="tv-e">Unlock this screen with the Admin PIN to use the TV remote.<button type="button" class="tv-go" data-tv="pin">Enter the PIN</button></div>';
+ const s=TVST.st;
+ if(!s)return lbl()+'<div class="tv-e">Checking the TV…</div>';
+ if(!s.paired)return lbl()+'<div class="tv-e">Pair your Google TV first. It takes a minute.<button type="button" class="tv-go" data-tv="setup">Set up the TV remote</button></div>';
+ const o=b.opts,apps=tvApps(b),stt=s.state==='ready'?(s.on===false?'Standby':'Connected'):s.state==='connecting'?'Connecting…':s.state==='off'?'Can’t reach the TV':'Pair again',cls=s.state==='ready'?'ok':s.state==='connecting'?'':'bad';
+ const vol=s.vol&&s.state==='ready'?` · ${s.vol.muted?'Muted':'Volume '+s.vol.level}`:'';
+ const rows=[`<div class="tv-row"><button type="button" data-tv="back">${TVI.back}<span>Back</span></button><button type="button" data-tv="home">${TVI.home}<span>Home</span></button></div>`];
+ if(o.media)rows.push(`<div class="tv-row"><button type="button" data-tv="rew" aria-label="Rewind">${TVI.rew}</button><button type="button" class="go" data-tv="play" aria-label="Play or pause">${TVI.pp}</button><button type="button" data-tv="ff" aria-label="Fast forward">${TVI.ff}</button></div>`);
+ if(o.vol)rows.push(`<div class="tv-row"><button type="button" data-tv="voldown" aria-label="Volume down">${TVI.vdn}</button><button type="button" data-tv="mute" aria-label="Mute">${TVI.mute}</button><button type="button" data-tv="volup" aria-label="Volume up">${TVI.vup}</button></div>`);
+ if(apps.length)rows.push(`<div class="tv-row tv-apps">${apps.map(([n,u])=>`<button type="button" data-tv="app" data-v="${esc(u)}">${esc(n)}</button>`).join('')}</div>`);
+ return `<div class="tv" style="--k:${rows.length}">${lbl(`<small><span class="tv-s ${cls}" title="${esc(tvText())}">${esc(stt)}${esc(vol)}</span><button type="button" class="tv-pw" data-tv="power" aria-label="Power">${TVI.power}</button></small>`)}
+ ${TVST.err?`<div class="tv-err">${esc(TVST.err)}</div>`:''}
+ <div class="tv-b"><div class="tv-pad"><button type="button" class="u" data-tv="up" aria-label="Up">${TVI.ch}</button><button type="button" class="l" data-tv="left" aria-label="Left">${TVI.ch}</button><button type="button" class="ok" data-tv="ok">OK</button><button type="button" class="r" data-tv="right" aria-label="Right">${TVI.ch}</button><button type="button" class="d" data-tv="down" aria-label="Down">${TVI.ch}</button></div>
+ <div class="tv-side">${rows.join('')}</div></div></div>`};
+function tvSig(){return JSON.stringify([TVST.st,TVST.err])}
+function tvShow(){const g=tvSig();if(g!==TVST.sig){TVST.sig=g;paint(['tvremote'])}const el=$('#tvStat');if(el){el.textContent=tvText();el.className='status '+(TVST.st&&TVST.st.state==='ready'?'ok':TVST.st&&TVST.st.paired&&TVST.st.state!=='connecting'?'bad':'')}}
+async function tvPoll(force){if(!SRV||!SRV.auth||TVST.busy)return;
+ const want=force||cfg.screens.some(sc=>sc.id===shown&&sc.blocks.some(b=>b.type==='tvremote'))||($('#panel').classList.contains('open')&&tab==='TV');
+ if(!want||document.hidden)return;
+ TVST.busy=true;try{const r=await srv('/api/tv');if(r.ok){TVST.st=await r.json();if(TVST.st.state==='ready')TVST.err=''}}catch(e){}finally{TVST.busy=false}tvShow()}
+async function tvSend(k,v,el){
+ if(k==='pin'){showPin(()=>{tvPoll(true);paint(['tvremote'])});return}
+ if(k==='setup'){adm=shown;openPanel('TV');return}
+ if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),160)}
+ try{const r=await srv(k==='app'?'/api/tv/app':'/api/tv/key',{method:'POST',json:k==='app'?{link:v}:{key:k}});const j=await r.json().catch(()=>({}));
+  if(j.status)TVST.st=j.status;TVST.err=r.ok&&j.ok?'':(j.error||'The TV didn’t take that.')}
+ catch(e){TVST.err='Can’t reach the dashboard server.'}
+ tvShow()}
+const TVREP=new Set(['up','down','left','right','volup','voldown']);let tvHold=null;
+function tvStop(){if(tvHold){clearTimeout(tvHold.t);clearInterval(tvHold.i);tvHold=null}}
 R.spotify=b=>{const pl=spPlace(),lbl='<div class="lbl">Now playing</div>';
  if(pl==='preview')return lbl+'<div class="sp-e">Spotify can’t be reached from this preview. Download the page and open it from its https address, as Admin, Spotify explains.</div>';
  if(pl!=='ok')return lbl+'<div class="sp-e">Spotify sign-in needs the page on a web address that starts with https. Admin, Spotify has the steps.</div>';
@@ -1181,8 +1268,15 @@ function setEdit(on){if(on&&needPin(()=>setEdit(true)))return;editing=on;if(on){
 stage.addEventListener('click',e=>{if(editing){if(e.target.closest('a'))e.preventDefault();const bx=e.target.closest('[data-bx]');if(bx){const el=bx.closest('.blk'),b=el&&blockOf(el);if(!b)return;adm=shown;if(bx.dataset.bx==='del')removeBlock(curScreen(),b.id);else{sel=b.id;openPanel('Widgets')}}return}
  const cvb=e.target.closest('[data-cv]');if(cvb){const el=cvb.closest('.blk');if(el)cvTap(el.dataset.id,cvb.dataset.cv,cvb.dataset.v);return}
  const sb=e.target.closest('[data-sp]');if(sb){spTap(sb.dataset.sp,sb.dataset.v);return}
+ const tvb=e.target.closest('[data-tv]');if(tvb){const k=tvb.dataset.tv;if(TVREP.has(k)&&e.detail>0)return;tvSend(k,tvb.dataset.v,tvb);return}
  const tb=e.target.closest('[data-t]');if(tb){const el=tb.closest('.blk');if(el)timerTap(el.dataset.id,tb.dataset.t);return}
  const li=e.target.closest('li[data-l]');if(!li)return;const L=cfg.todos.find(l=>l.id===li.dataset.l);if(!L)return;const it=L.items[+li.dataset.i];it.d=!it.d;if(SRV&&!SRV.auth){LS.set('bd.cfg.v1',cfg);srv('/api/tick',{method:'POST',json:{list:L.id,i:+li.dataset.i,d:it.d}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)SRV.v=j.v}).catch(()=>{})}else save();paint(['todo'])});
+
+/* TV remote: arrows and volume repeat while held */
+stage.addEventListener('pointerdown',e=>{if(editing)return;const tvb=e.target.closest('[data-tv]');if(!tvb||!TVREP.has(tvb.dataset.tv))return;e.preventDefault();tvStop();const k=tvb.dataset.tv;tvSend(k,null,tvb);tvHold={t:setTimeout(()=>{if(tvHold)tvHold.i=setInterval(()=>tvSend(k,null,null),180)},450),i:0}});
+for(const ev of ['pointerup','pointercancel','blur'])window.addEventListener(ev,tvStop);
+document.addEventListener('visibilitychange',()=>{tvStop();if(!document.hidden)tvPoll()});
+setInterval(()=>tvPoll(),5000);
 
 /* ---------- drag & resize in edit mode ---------- */
 let sel=null,drag=null;
@@ -1195,7 +1289,7 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=Math.round((e.
 stage.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;save();sel=d.b.id;$$('.blk',stage).forEach(x=>x.classList.toggle('sel',x.dataset.id===sel))});
 
 /* ---------- admin page ---------- */
-const TABS=[['Start','Start here'],['Screens','Screens'],['Widgets','Widgets'],['Background','Background'],['Photos',SRV?'Photos on the server':'Photos on this device'],['Immich','Immich photos'],['Spotify','Spotify'],['Weather','Weather and place'],['Calendars','Calendars'],['Google','Google'],['Lists','Lists'],['Night','Night'],['Advanced','Advanced']];
+const TABS=[['Start','Start here'],['Screens','Screens'],['Widgets','Widgets'],['Background','Background'],['Photos',SRV?'Photos on the server':'Photos on this device'],['Immich','Immich photos'],['Spotify','Spotify'],['TV','Google TV remote'],['Weather','Weather and place'],['Calendars','Calendars'],['Google','Google'],['Lists','Lists'],['Night','Night'],['Advanced','Advanced']];
 let tab='Start',adm=null,lastTab='';
 function openPanel(t){if(needPin(()=>openPanel(t)))return;if(t)tab=t;if(!adm||!cfg.screens.some(s=>s.id===adm))adm=shown||activeScreen().id;$('#panel').classList.add('open');renderPanel();clearTimeout(barT);maybeAlbums()}
 function closePanel(){$('#panel').classList.remove('open');const s=curScreen();if(s&&s.id!==shown&&!editing)showScreen(s);else renderStage(true);flashBar()}
@@ -1459,6 +1553,19 @@ P.Spotify=()=>{const id=SPK.get('id'),pl=spPlace(),t=spText(),red=spRedirect();r
  ${fld('Speaker name',inp('spName',cfg.sp.name||'Home dashboard','text','maxlength="40"'))}
  <p class="status" id="spSdkStat">${esc(cfg.sp.speaker?SPST.sdkMsg||'Starts after you sign in.':'Turned off.')}</p>
  <p>Spotify changed its rules for personal developer apps in 2026, and some people report that this speaker part no longer connects. If that happens here, the widget still controls Spotify on your phone, computer and other speakers.</p>`};
+P.TV=()=>{const s=TVST.st,cls=s&&s.state==='ready'?'ok':s&&s.paired&&s.state!=='connecting'?'bad':'';
+ if(!SRV)return `<h3>Google TV remote</h3><p>The TV remote needs the home server (Docker) version of the dashboard. The server talks to the TV on your home network, which a browser can’t do on its own. The README explains how to run it.</p>`;
+ if(!TVST.st)setTimeout(()=>tvPoll(true),0);
+ const here=curScreen().blocks.some(b=>b.type==='tvremote'),pairNow=!s||!s.paired||TVST.again;
+ return `<h3>Google TV remote</h3><p>Control your Google TV or Android TV from the dashboard: arrows, OK, Back, Home, volume, play and pause, and app buttons. The dashboard server talks to the TV over your home network, the way the Google TV app on a phone does. Only devices unlocked with the Admin PIN can use it.</p>
+ <p class="status ${cls}" id="tvStat">${esc(tvText())}</p>
+ ${s&&s.paired?`<div class="btns">${here?'':'<button class="btn pri" data-a="tvadd">Add a TV remote to this screen</button>'}<button class="btn" data-a="tvtest">Test: press Home on the TV</button>${pairNow?'':'<button class="btn" data-a="tvagain">Pair again</button>'}<button class="btn dan" data-a="tvforget">Forget this TV</button></div>`:''}
+ ${pairNow?`<h3>Pair your TV (once)</h3><ol class="steps"><li><b>Find the TV’s address.</b> On the TV, open Settings, Network and Internet, then the network it’s on. The IP address looks like 192.168.1.50.</li><li><b>Keep that address.</b> In your router, reserve that address for the TV (often called a DHCP reservation or a fixed address), so it doesn’t change.</li><li><b>Start pairing.</b> Turn the TV on, type its address here and press Start pairing. A 6-character code shows on the TV.</li><li><b>Type the code</b> and press Pair. It’s letters A to F and numbers.</li></ol>
+ ${fld('TV address',inp('tvHost',TVST.host||(s&&s.host)||'','text','placeholder="192.168.1.50" autocomplete="off" spellcheck="false"'))}
+ <div class="btns"><button class="btn${s&&s.pairing?'':' pri'}" data-a="tvpair">${s&&s.pairing?'Start again':'Start pairing'}</button>${TVST.again?'<button class="btn" data-a="tvnot">Cancel</button>':''}</div>
+ ${s&&s.pairing?`${fld('Code on the TV',inp('tvCode','','text','placeholder="4F2A9C" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"'))}<div class="btns"><button class="btn pri" data-a="tvcode">Pair</button></div>`:''}`:''}
+ <h3>If it doesn’t connect</h3><p>The TV and the dashboard server need to be on the same home network. Docker’s usual network can reach devices on your home network, so most setups need no change. If the Power button can’t wake the TV, look in the TV’s Settings, System, for a power or energy option that keeps the network on in standby.</p>
+ <p>App buttons open apps by a web link, like https://www.youtube.com or https://www.netflix.com/title. For an app without one, use market://launch?id= followed by the app’s package name. Change them in the TV remote widget’s settings.</p>`};
 P.Advanced=()=>`${SRV?`<h3>Your home server</h3><p>This dashboard runs on your server. Settings and photos are kept there, so every device shows the same screens. Open ${esc(location.origin)}/ on the Surface, and ${esc(location.origin)}/admin on your phone or laptop to change things. Changes show on the Surface within a few seconds.</p><div class="btns"><button class="btn" data-a="lock">Lock Admin on this device</button></div>`:''}<h3>Get this page for the Surface</h3><p>Live weather, tides, calendars and Immich need the page to run on its own. Download it, then open the file in Edge or Chrome and press F11.</p><div class="btns"><button class="btn pri" data-a="dl" id="dlBtn" hidden>Download the dashboard file</button></div><p class="status" id="dlStat"></p>
  <h3>Back up settings</h3><p>Copies screens, widgets, calendars, lists and styles. Photos, the Immich key and your Spotify sign-in aren't included.</p><div class="btns"><button class="btn" data-a="copy">Copy settings</button></div>
  ${fld('Paste settings to restore',`<textarea id="imp" placeholder='{"v":1,…}'></textarea>`)}<div class="btns"><button class="btn" data-a="imp">Restore</button><button class="btn dan" data-a="reset">Start over with defaults</button></div><p class="status" id="bkStat"></p>
@@ -1502,7 +1609,8 @@ pb.addEventListener('change',async e=>{const t=e.target,id=t.id,s=curScreen(),b=
  save();if(re)renderStage(true);if(rp)renderPanel();
 });
 pb.addEventListener('input',e=>{const t=e.target;if(t.id==='bSee'){const b=curScreen().blocks.find(x=>x.id===sel);if(!b)return;b.see=num(t.value,0,100,0);const v=$('#bSeeV');if(v)v.textContent=b.see+'%';const el=stage.querySelector(`[data-id="${b.id}"]`);if(el){el.classList.toggle('bo',!!b.see);el.style.removeProperty('--bo');el.style.removeProperty('--bon');if(b.see){el.style.setProperty('--bo',(100-b.see)+'%');el.style.setProperty('--bon',String((100-b.see)/100))}}save();return}if(t.id==='css'){cfg.css=t.value;applyCss();save()}else if(t.id==='nLv'){cfg.night.level=+t.value;save();const was=wakeUntil;wakeUntil=0;$('#dim').style.opacity=cfg.night.level;clearTimeout(pb._lv);pb._lv=setTimeout(()=>{wakeUntil=was;night()},1500)}});
-pb.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ti!=null){e.preventDefault();addItem(+e.target.dataset.ti)}});
+pb.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ti!=null){e.preventDefault();addItem(+e.target.dataset.ti)}
+ if(e.key==='Enter'&&(e.target.id==='tvHost'||e.target.id==='tvCode')){e.preventDefault();const b=$(e.target.id==='tvHost'?'[data-a="tvpair"]':'[data-a="tvcode"]',pb);b&&b.click()}});
 function addItem(li){const el=$('#ti'+li),v=el&&el.value.trim();if(!v)return;cfg.todos[li].items.push({t:v,d:false});save();paint(['todo']);renderPanel();const n=$('#ti'+li);n&&n.focus()}
 const COLORS=['#5fc4b4','#ff8766','#f4d58d','#8fb6ff','#e39ae0','#9be38f'];const pickColor=()=>COLORS[cfg.cals.length%COLORS.length];
 function alertP(m){const s=document.createElement('p');s.className='status bad';s.textContent=m;pb.prepend(s);pb.scrollTop=0;setTimeout(()=>s.remove(),7000)}
@@ -1522,7 +1630,7 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='mv'){const b=s.blocks.find(x=>x.id===sel);if(b){const k=t.dataset.k,d=+t.dataset.d;if(k==='x')b.x=Math.max(1,Math.min(13-b.w,b.x+d));else if(k==='y')b.y=Math.max(1,Math.min(9-b.h,b.y+d));else if(k==='w')b.w=Math.max(1,Math.min(13-b.x,b.w+d));else b.h=Math.max(1,Math.min(9-b.y,b.h+d));renderStage(true)}}
  else if(a==='phim'){let n=0;for(const x of cfg.screens)for(const b of x.blocks)if(b.type==='photos'){b.opts.source='Immich';n++}save();renderStage(true);renderPanel();toast(n===1?'Your Photos widget now shows Immich photos.':`Your ${n} Photos widgets now show Immich photos.`);return}
  else if(a==='phimadd'){const sp=freeSpot(s,4,4),nb=B('photos',sp.x,sp.y,sp.w,sp.h,{source:'Immich'});s.blocks.push(nb);save();renderStage(true);renderPanel();toast('Immich Photos widget added to '+s.name+'. Move it in Widgets.');return}
- else if(a==='addb'){const k=t.dataset.k,sz=k==='photos'||k==='media'||k==='calendar'?[4,4]:k==='date'?[4,1]:[4,3],sp=freeSpot(s,sz[0],sz[1]),nb=B(k,sp.x,sp.y,sp.w,sp.h);if(k==='todo')nb.opts.list=(cfg.todos[0]||{}).id||'';s.blocks.push(nb);sel=nb.id;save();renderStage(true);renderPanel();toast(TYPES[k].name+' added to '+s.name+'.');pb.scrollTop=0;return}
+ else if(a==='addb'){const k=t.dataset.k,sz=k==='photos'||k==='media'||k==='calendar'?[4,4]:k==='date'?[4,1]:k==='tvremote'?[3,5]:[4,3],sp=freeSpot(s,sz[0],sz[1]),nb=B(k,sp.x,sp.y,sp.w,sp.h);if(k==='todo')nb.opts.list=(cfg.todos[0]||{}).id||'';s.blocks.push(nb);sel=nb.id;save();renderStage(true);renderPanel();toast(TYPES[k].name+' added to '+s.name+'.');pb.scrollTop=0;return}
  else if(a==='dupb'){const b=s.blocks.find(x=>x.id===sel);if(b){const c=JSON.parse(JSON.stringify(b));c.id=uid();Object.assign(c,freeSpot(s,b.w,b.h));s.blocks.push(c);sel=c.id;renderStage(true)}}
  else if(a==='delb'){removeBlock(s,sel);return}
  else if(a==='bg'){s.bg=t.dataset.k;bgKey='';save();renderStage(true);if(tab!=='Background'){toast('Background for '+s.name+' set to '+(BGS.find(x=>x[0]===s.bg)||['',''])[1]+'.')}}
@@ -1534,6 +1642,16 @@ pb.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
   cfg.immich.url=u;if(k)await IMK.set(k);save();if(SRV){clearTimeout(srvT);await srvPush()}if(!IMK.get()){alertP('Paste the API key too.');renderPanel();return}data.imAlbums=null;data.imAlbErr='';renderPanel();refreshAlbums();await loadImmich(true);return}
  else if(a==='imrel'){loadImmich(true);return}
  else if(a==='spcopy'){try{await navigator.clipboard.writeText(spRedirect());toast('Redirect address copied.')}catch(err){toast('Copying isn’t allowed here. Select the address and copy it.')}return}
+ else if(a==='tvpair'){const h=($('#tvHost')||{}).value||'';TVST.host=h.trim();const st=$('#tvStat');if(st){st.textContent='Asking the TV for a code…';st.className='status'}t.disabled=true;
+  let j={};try{const r=await srv('/api/tv/pair',{method:'POST',json:{host:TVST.host}});j=await r.json().catch(()=>({}))}catch(e){j={error:'Can’t reach the dashboard server.'}}
+  if(j.status)TVST.st=j.status;renderPanel();if(j.ok){toast('Look at the TV for the code.');const c=$('#tvCode');c&&c.focus()}else alertP(j.error||'Pairing didn’t start.');return}
+ else if(a==='tvcode'){const c=(($('#tvCode')||{}).value||'').trim();t.disabled=true;let j={};try{const r=await srv('/api/tv/code',{method:'POST',json:{code:c}});j=await r.json().catch(()=>({}))}catch(e){j={error:'Can’t reach the dashboard server.'}}
+  if(j.status)TVST.st=j.status;if(j.ok){TVST.again=false;TVST.err='';toast('Paired with your TV.')}renderPanel();paint(['tvremote']);if(!j.ok)alertP(j.error||'That didn’t pair.');setTimeout(()=>tvPoll(true),1500);return}
+ else if(a==='tvtest'){await tvSend('home');if(TVST.err)alertP(TVST.err);else toast('Sent Home to the TV.');return}
+ else if(a==='tvagain'){TVST.again=true;renderPanel();return}
+ else if(a==='tvnot'){TVST.again=false;renderPanel();return}
+ else if(a==='tvforget'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to forget the TV';return}try{const r=await srv('/api/tv',{method:'DELETE'});if(r.ok)TVST.st=await r.json()}catch(e){}TVST.again=false;renderPanel();paint(['tvremote']);toast('The dashboard has forgotten the TV.');return}
+ else if(a==='tvadd'){const sp=freeSpot(s,3,5),nb=B('tvremote',sp.x,sp.y,sp.w,sp.h);s.blocks.push(nb);sel=nb.id;save();renderStage(true);renderPanel();toast('TV remote added to '+s.name+'.');return}
  else if(a==='spgo'){const v=$('#spId').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){toast('That doesn’t look like a Client ID. It’s 32 letters and numbers.');return}if(v!==SPK.get('id')){SPK.set('tok','');spStopSdk()}SPK.set('id',v);SPST.err='';await spLogin();return}
  else if(a==='spchk'){await spPoll(true);spStatusLine();return}
  else if(a==='spout'){SPK.set('tok','');spStopSdk();SPST.pl=null;SPST.err='';renderPanel();paint(['spotify']);toast('Signed out of Spotify on this device.');return}
@@ -1602,7 +1720,7 @@ function applyRemote(c,v){if(!c||!Array.isArray(c.screens)||!c.screens.length)re
  if($('#panel').classList.contains('open')){if(!cfg.screens.some(x=>x.id===adm))adm=cfg.screens[0].id;softRender()}}
 async function srvPull(force){try{const r=await srv('/api/config');if(!r.ok)return;const j=await r.json();SRV.auth=!!j.auth;if(j.has)SRV.has=j.has;if(j.cfg&&(force||j.v!==SRV.v))applyRemote(j.cfg,j.v)}catch(e){}}
 function srvListen(){if(!window.EventSource)return;const es=new EventSource('/api/events');
- es.onmessage=ev=>{let j;try{j=JSON.parse(ev.data)}catch(e){return}if(j.v&&j.v!==SRV.v)srvPull();if(j.photos)loadPhotos();if(j.immich!==undefined){SRV.has.immich=!!j.immich;loadImmich(true)}}}
+ es.onmessage=ev=>{let j;try{j=JSON.parse(ev.data)}catch(e){return}if(j.v&&j.v!==SRV.v)srvPull();if(j.photos)loadPhotos();if(j.immich!==undefined){SRV.has.immich=!!j.immich;loadImmich(true)}if(j.tv!==undefined){SRV.has.tv=!!j.tv;tvPoll(true)}}}
 function needPin(then){if(!SRV||SRV.auth)return false;showPin(then);return true}
 function showPin(then,msg){const w=$('#welcome');w.innerHTML=`<div class="wbox" style="max-width:420px"><h2>Admin PIN</h2><p>${esc(msg||'Enter the PIN set on your dashboard server to change settings from this device.')}</p><form id="pinF"><input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Admin PIN" style="width:100%;font-size:24px;padding:12px;border-radius:12px;border:1px solid #24494c;background:#061a1c;color:#eaf2ee"><div class="btns" style="margin-top:12px"><button class="btn pri">Unlock</button><button type="button" class="btn" id="pinX">Cancel</button></div><p class="status bad" id="pinSt"></p></form></div>`;w.hidden=false;
  const inp=$('#pinIn');setTimeout(()=>inp.focus(),50);$('#pinX').onclick=()=>{w.hidden=true};

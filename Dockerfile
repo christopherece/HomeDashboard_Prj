@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY server.js home-dashboard.html ./
+COPY server.js tv-remote.js home-dashboard.html ./
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 RUN mkdir -p /data && chown node:node /data
 USER node

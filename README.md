@@ -12,6 +12,7 @@ A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitch
 - Bright flat scenery backgrounds drawn in code (harbour by day, hills, beach, mountain lake, dunes, autumn, soft shapes), each with matching box colours
 - Photo frame background from uploaded photos or your Immich server
 - Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players and app buttons
+- A Google TV remote: arrows, OK, Back, Home, volume, play and pause, power and app buttons (home server version)
 - Screen loops, schedules, night dimming and custom CSS
 - A touch-friendly Admin page
 
@@ -47,6 +48,16 @@ Then register that address with a trailing slash, for example `https://dashboard
 
 Spotify's 2026 rules limit personal developer apps to five listed users, and sign-ins last six months. Some people report that the in-browser speaker part (Web Playback SDK) doesn't connect for apps in development mode. Controlling Spotify on your phone, computer or other speakers works either way.
 
+### Google TV remote
+
+The TV remote widget controls a Google TV or Android TV on your home network, the same way the Google TV app on a phone does. The server talks to the TV, so it only works with the Docker version, and only on devices unlocked with the Admin PIN.
+
+1. On the TV, find its IP address in Settings, Network and Internet. Reserve that address for the TV in your router so it doesn't change.
+2. In Admin, Google TV remote, type the address and press Start pairing. The TV shows a 6-character code. Type it and press Pair.
+3. Add a TV remote widget to a screen. Change its volume, media and app buttons in its settings.
+
+The server needs to reach the TV on ports 6466 and 6467. Docker's usual network can reach devices on your home network, so most setups need no change. The pairing certificate is made on the server and kept in the `dashboard-data` volume (`tv.json`). Forget this TV in Admin removes it.
+
 ### Google Calendar and Gmail
 
 Admin, Google gives you a script to paste into Google Apps Script and deploy as a web app. With Docker, the server calls it, so the link and its key never reach devices without the PIN.
@@ -59,6 +70,7 @@ Download `home-dashboard.html` (also served at `/download` by the Docker version
 
 - `home-dashboard.html`: the whole dashboard page
 - `server.js`: the Docker server (Node 20+, no dependencies)
+- `tv-remote.js`: the Google TV remote protocol, used by the server
 - `Dockerfile`, `docker-compose.yml`, `.env.example`
 
 ## Notes

@@ -2,14 +2,14 @@
 
 A self-hosted dashboard for an old tablet or laptop: on a bedside table, a kitchen bench or a wall. One web page, no account, no subscription.
 
-- Screens you design yourself on a 12 x 8 grid, with ready-made designs (Clean, Photo bar, Day planner, Flip clock, Home, Kitchen, Family wall, Photo frame, Night clock, Music and more) and three styles: Boxes, Clean and Photo bar
+- Screens you design yourself on a 12 x 8 grid, with ready-made designs (Clean, Photo bar, Day planner, Flip clock, Home, Kitchen, Christmas, Family wall, Photo frame, Night clock, Music and more) and three styles: Boxes, Clean and Photo bar
 - A greeting widget with your own rotating messages
 - An old-style flip clock whose number cards flip over, in charcoal or cream, with or without seconds
-- Clock, date, weather and forecast (Open-Meteo), tides, sun and moon, world clocks, countdowns, notes
+- Clock, date, weather and forecast (Open-Meteo), tides, sun and moon, world clocks, countdowns (once or every year, in days or ticking to the second), notes
 - Calendars from iCal links, and Google Calendar, Google Tasks and Gmail through your own Google Apps Script (read-only)
 - A calendar with Day, Work week, Week and Month views you switch on the screen, like Teams or Outlook
 - To-do and shopping lists you tick on the screen, or a list from Google Tasks that you change on your phone, and a kitchen timer
-- Bright flat scenery backgrounds drawn in code (harbour by day, hills, beach, mountain lake, dunes, autumn, soft shapes), each with matching box colours
+- Bright flat scenery backgrounds drawn in code (harbour by day, hills, beach, mountain lake, dunes, autumn, soft shapes, and a Christmas room with a flickering fire and a twinkling tree), each with matching box colours
 - Photo frame background from uploaded photos or your Immich server
 - Spotify Now playing with play, pause, skip, volume and speaker choice, plus YouTube and Spotify players (with big YouTube and Stremio buttons while nothing plays) and app buttons
 - A Google TV remote: arrows, OK, Back, Home, volume, play and pause, power and app buttons (home server version)

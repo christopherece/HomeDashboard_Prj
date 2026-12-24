@@ -6,7 +6,7 @@
 <title data-own>Home dashboard</title>
 <meta name="claude:search" content="A full-screen home dashboard for an old tablet or laptop on a bedside table, a kitchen bench or a wall: a big clock, weather now and ahead, modelled tides, calendars, unread inbox mail, to-do and shopping lists, a kitchen timer, family photos from the device or a self-hosted Immich server as the background, YouTube and Spotify players, app buttons, moon and sun times. Optional night dimming. Screens, widgets and backgrounds are changed in a touch-friendly admin page and kept in the browser. A self-hosted, open alternative to smart display and family calendar boards." data-own>
 <link rel="preconnect" href="https://fonts.googleapis.com" data-own>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;500;600&family=Inter:wght@400;500;600&display=swap" data-own>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;500;600&family=Inter:wght@400;500;600&family=Great+Vibes&display=swap" data-own>
 <style data-own>
 :root{color-scheme:dark;--bg:#061a1c;--ink:#eaf2ee;--soft:#93b2ac;--faint:#4f6f6b;--card:#0b2629;--line:#173a3d;--acc:#ff8766;--sea:#5fc4b4;--hi:#f4d58d;--rad:20px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -192,6 +192,7 @@ body.look-mirror .cvb .ev{background:color-mix(in srgb,var(--c) 22%,#000)}
 /* greeting */
 .greet{justify-content:center;text-align:center;gap:.3em}
 .greet .hi{font-size:min(34cqh,7cqw);font-weight:300;line-height:1.1}
+.greet.fest{gap:.1em}.greet.fest .hi{font-family:"Great Vibes","Segoe Script",cursive;font-weight:400;font-size:min(64cqh,13cqw);line-height:1.05;color:#fff6e6;text-shadow:0 2px 18px rgba(0,0,0,.45),0 0 40px rgba(255,190,110,.25)}.greet.fest .msg{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.42em;padding-left:.42em;color:var(--hi);font-size:min(15cqh,2.8cqw);display:flex;align-items:center;justify-content:center;gap:1em}.greet.fest .msg::before,.greet.fest .msg::after{content:"";width:min(4em,10cqw);height:1.5px;background:linear-gradient(90deg,transparent,currentColor)}.greet.fest .msg::after{background:linear-gradient(90deg,currentColor,transparent)}
 .greet .msg{font-size:min(18cqh,4cqw);color:var(--soft);font-weight:300;transition:opacity .8s}
 
 /* look: Clean (white type on black, no boxes) */
@@ -230,6 +231,18 @@ body.look-strip .cal .e{font-size:clamp(13px,12cqh,20px)}
 #bg{position:fixed;inset:0;overflow:hidden;z-index:-1;background:var(--bg)}
 .sw.lk{display:grid;place-items:center;font-size:13px;letter-spacing:.08em}
 #bg svg{width:100%;height:100%;display:block}
+#bg .xlt{animation:xtw 2.3s ease-in-out infinite alternate}
+@keyframes xtw{from{opacity:1}to{opacity:.35}}
+#bg .xstar{animation:xst 3.2s ease-in-out infinite alternate}
+@keyframes xst{from{opacity:1}to{opacity:.75}}
+#bg .xfl{transform-box:fill-box;transform-origin:50% 100%;animation:xfl .9s ease-in-out infinite alternate}
+#bg .xfl2{animation-duration:.6s;animation-delay:-.3s}
+@keyframes xfl{from{transform:scale(1,1)}50%{transform:scale(1.04,.9)}to{transform:scale(.96,1.08)}}
+#bg .xgl{animation:xgl 1.7s ease-in-out infinite alternate}
+@keyframes xgl{from{opacity:.75}to{opacity:1}}
+#bg .xsk{transform-box:fill-box;transform-origin:50% 0;animation:xsk 5s ease-in-out infinite alternate}
+@keyframes xsk{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){#bg .xlt,#bg .xstar,#bg .xfl,#bg .xgl,#bg .xsk{animation:none}}
 #bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
 #bg img.on{opacity:1}
 #bg img.kb{animation:kb 40s ease-in-out infinite alternate}
@@ -267,7 +280,7 @@ body.pbg .t-clock .t{font-weight:300}
 .t-mail .m em{grid-column:1/-1;font-style:normal;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .code{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;border-radius:12px;border:1px solid #24494c;background:#061a1c;color:#cfe0db}
 ol.steps{padding-left:1.3em;margin:6px 0;color:#cfe0db;font-size:15px}ol.steps li{margin:4px 0}
-.cd{justify-content:center;text-align:center}.cd .big{font-size:min(50cqh,22cqw);font-weight:300;color:var(--hi)}
+.cd{justify-content:center;text-align:center}.cdl{display:flex;justify-content:center;gap:min(5cqw,48px)}.cdl div{display:flex;flex-direction:column;align-items:center}.cdl b{font-size:min(52cqh,15cqw);font-weight:300;color:var(--hi)}.cdl span{color:var(--soft);font-size:min(11cqh,3.4cqw);text-transform:uppercase;letter-spacing:.12em}.cd .big{font-size:min(50cqh,22cqw);font-weight:300;color:var(--hi)}
 .wc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;flex:1;align-content:center}
 .wc b{display:block;font-size:clamp(20px,22cqh,56px);font-weight:300}.wc span{color:var(--soft);font-size:clamp(13px,8cqh,18px)}
 .t-sun .fill,.t-moon .fill{flex-direction:row;align-items:center;gap:5cqw}
@@ -537,8 +550,8 @@ const TYPES={
  media:{name:'Video and music',d:'A YouTube or Spotify player, with big YouTube and Stremio buttons while nothing plays.',opts:{kind:'YouTube',url:'',loop:true,mute:true,apps:'YouTube, https://www.youtube.com; Stremio, https://web.stremio.com'}},
  launch:{name:'App buttons',d:'Big buttons that open apps and sites.',opts:{links:'YouTube, https://www.youtube.com; Spotify, https://open.spotify.com; Stremio, https://web.stremio.com'}},
  note:{name:'Note',d:'Your own words.',opts:{text:'Have a good day'}},
- greet:{name:'Greeting',d:'Good morning or evening, with a short message that changes.',opts:{name:'',msgs:'Make today a good one.\nDrink some water.\nYou’ve got this.\nTake a breath and look outside.\nSomeone is glad you’re here.\nOne thing at a time.',mins:10}},
- countdown:{name:'Countdown',d:'Days until something.',opts:{label:'Holidays start',date:''}},
+ greet:{name:'Greeting',d:'Good morning or evening, with a short message that changes.',opts:{hi:'',style:'Plain',name:'',msgs:'Make today a good one.\nDrink some water.\nYou’ve got this.\nTake a breath and look outside.\nSomeone is glad you’re here.\nOne thing at a time.',mins:10}},
+ countdown:{name:'Countdown',d:'Days until something.',opts:{label:'Holidays start',date:'',yearly:false,live:false}},
  world:{name:'World clocks',d:'The time in other places.',opts:{zones:'London, Europe/London; Manila, Asia/Manila; Sydney, Australia/Sydney'}},
  tides:{name:'Tides',d:'Modelled high and low tides.',opts:{}},
  sun:{name:'Sunrise and sunset',d:'Today’s sun times.',opts:{}},
@@ -557,8 +570,8 @@ const FIELDS={
  spotify:[['art','Show the cover','check'],['vol','Show volume buttons','check']],
  tvremote:[['vol','Show volume buttons','check'],['media','Show play, rewind and fast forward','check'],['apps','App buttons, as Name, link; separated by ; (leave empty for none)','text']],
  note:[['text','Text','area']],
- greet:[['name','Name to greet (leave empty for none)','text'],['msgs','Messages, one on each line','area'],['mins','Minutes before the message changes','num',1,1440]],
- countdown:[['label','Label','text'],['date','Date','date']],
+ greet:[['hi','Headline (leave empty for Good morning, afternoon or evening)','text'],['style','Look','select',['Plain','Festive']],['name','Name to greet (leave empty for none)','text'],['msgs','Messages, one on each line','area'],['mins','Minutes before the message changes','num',1,1440]],
+ countdown:[['label','Label','text'],['date','Date','date'],['yearly','Every year (after the day, it counts to the next one)','check'],['live','Show hours, minutes and seconds, ticking','check']],
  media:[['kind','Type','select',['YouTube','Spotify','Web page']],['url','Link (a YouTube video or playlist, or a Spotify track, album or playlist)','text'],['loop','Loop the video','check'],['mute','Start muted (browsers only autoplay muted video)','check'],['apps','Big buttons while no link is set, as Name, link; separated by ; (leave empty for none)','text']],
  launch:[['links','Buttons, as Name, link; separated by ;','text']],
  mail:[['max','Most messages shown','num',1,20],['subj','Show subjects','check']],
@@ -582,11 +595,13 @@ const TPL={
  planner:{name:'Day planner',d:'A greeting, today’s events, your list and the weather, for a desk or bench.',make:()=>[B('greet',1,1,8,2,{},false),B('clock',9,1,4,2,{date:true},false),B('calendar',1,3,5,6,{days:2,max:12}),B('todo',6,3,3,6),B('weather',9,3,4,3),B('hourly',9,6,4,3,{hours:8})]},
  week:{name:'Big calendar',d:'A big month view you can switch to week, work week or day, with the time, weather and a list.',make:()=>[B('calview',1,1,9,8),B('clock',10,1,3,2,{date:true},false),B('weather',10,3,3,3),B('todo',10,6,3,3)]},
  flip:{name:'Flip clock',d:'A big old-style flip clock with seconds and the date, for a bedside or shelf.',make:()=>[B('flip',1,2,12,6,{date:true,secs:true},false)]},
+ christmas:{name:'Christmas',d:'Merry Christmas and a ticking countdown to Christmas Day, over a cosy fireplace and a twinkling tree. No boxes.',make:()=>[B('greet',1,1,12,2,{hi:'Merry Christmas',style:'Festive',msgs:'Ancheta Family'},false),B('countdown',3,3,8,2,{label:'Christmas in',date:new Date().getFullYear()+'-12-25',yearly:true,live:true},false)]},
  blank:{name:'Blank',d:'Start empty and add your own.',make:()=>[]}
 };
 const ALLDAYS=[0,1,2,3,4,5,6];
-function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'||k==='flip'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':k==='harbour'?'scene':'harbourday',bgColor:k==='mirror'?'#000000':k==='flip'?'#141416':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
-function linkLists(sc){for(const b of sc.blocks)if(b.type==='todo'&&!cfg_lists().some(l=>l.id===b.opts.list)){const L=cfg_lists(),want=sc.tpl==='kitchen'?L.find(l=>/shop/i.test(l.name)):null;b.opts.list=(want||L[0]||{}).id||''}return sc}
+function newScreen(k,name){return {id:uid(),tpl:k,name:name||TPL[k].name,blocks:TPL[k].make(),loop:true,look:TPL[k].look||'',bg:k==='night'||k==='mirror'||k==='flip'?'plain':k==='home'||k==='photo'||k==='strip'?'photos':k==='harbour'?'scene':k==='christmas'?'christmas':'harbourday',bgColor:k==='mirror'?'#000000':k==='flip'?'#141416':'#061a1c',bgFit:'cover',bgSecs:30,zoom:true,sched:{on:false,from:'07:00',to:'09:00',days:[...ALLDAYS]}}}
+function linkLists(sc){for(const b of sc.blocks)if(b.type==='todo'&&!cfg_lists().some(l=>l.id===b.opts.list)){const L=cfg_lists();
+ const want=sc.tpl==='kitchen'?L.find(l=>/shop/i.test(l.name)):null;b.opts.list=(want||L[0]||{}).id||''}return sc}
 let cfg_lists=()=>[];
 function defaults(){
  const todo={id:uid(),name:'Today',items:[{t:'Charge phone',d:false},{t:'Book the WOF',d:false},{t:'Bins out Tuesday night',d:true}]};
@@ -978,8 +993,13 @@ function timerTick(){let any=false;for(const [id,t] of Object.entries(TIM)){if(t
  for(const el of $$('.blk.t-timer',stage)){const b=blockOf(el);if(!b)continue;const t=TIM[b.id];el.classList.toggle('ring',!!(t&&t.ring));if(any)fillBlock(el)}}
 R.note=b=>`<div class="fill note">${esc(b.opts.text)}</div>`;
 R.greet=(b,n)=>{const h=n.getHours(),part=h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Good night',nm=String(b.opts.name||'').trim(),L=String(b.opts.msgs||'').split('\n').map(x=>x.trim()).filter(Boolean),k=Math.floor(n.getTime()/(Math.max(1,+b.opts.mins||10)*6e4));
- return `<div class="fill greet"><div class="hi">${part}${nm?', '+esc(nm):''}</div>${L.length?`<div class="msg">${esc(L[k%L.length])}</div>`:''}</div>`};
-R.countdown=b=>{const d=b.opts.date?parseLocal(b.opts.date):null,ok=d&&!isNaN(d),n=ok?Math.ceil((d-startDay(new Date()))/864e5):null;
+ const own=String(b.opts.hi||'').trim();
+ return `<div class="fill greet${b.opts.style==='Festive'?' fest':''}"><div class="hi">${own?esc(own):part}${nm?', '+esc(nm):''}</div>${L.length?`<div class="msg">${esc(L[k%L.length])}</div>`:''}</div>`};
+R.countdown=b=>{const d=b.opts.date?parseLocal(b.opts.date):null,ok=d&&!isNaN(d),t=startDay(new Date());
+ if(ok&&b.opts.yearly){d.setFullYear(t.getFullYear());if(d<t)d.setFullYear(t.getFullYear()+1)}
+ const n=ok?Math.round((d-t)/864e5):null;
+ if(ok&&b.opts.live&&n>0){const x=Math.max(0,Math.floor((d-Date.now())/1e3)),u=[[Math.floor(x/86400),'days'],[Math.floor(x/3600)%24,'hours'],[Math.floor(x/60)%60,'minutes'],[x%60,'seconds']].filter((v,i)=>i||v[0]);
+  return `<div class="fill cd"><div class="muted">${esc(b.opts.label)}</div><div class="cdl">${u.map(([v,l],i)=>`<div><b class="big">${i?pad(v):v}</b><span>${v===1&&l==='days'?'day':l}</span></div>`).join('')}</div></div>`}
  return `<div class="fill cd"><div class="muted">${esc(b.opts.label)}</div><div class="big">${ok?(n>0?n+(n===1?' day':' days'):n===0?'Today':'Done'):'Set a date'}</div>${ok?`<div class="faint">${DAYSL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</div>`:''}</div>`};
 R.world=b=>{const n=new Date(),items=String(b.opts.zones||'').split(';').map(s=>s.split(',').map(x=>x.trim())).filter(x=>x[0]);
  return `<div class="lbl">World clocks</div><div class="wc">${items.map(([nm,zone])=>{let t='–',d='';try{t=new Intl.DateTimeFormat('en-NZ',{timeZone:zone||undefined,hour:'numeric',minute:'2-digit',hour12:!cfg.h24}).format(n);d=new Intl.DateTimeFormat('en-NZ',{timeZone:zone||undefined,weekday:'short'}).format(n)}catch(e){d='Unknown zone'}return `<div><b>${esc(t)}</b><span>${esc(nm)} · ${esc(d)}</span></div>`}).join('')}</div>`};
@@ -1174,7 +1194,8 @@ const SCN={
  lake:{name:'Mountain lake',tint:'rgba(30,38,82,.48)'},
  dunes:{name:'Sunset dunes',tint:'rgba(74,28,26,.46)'},
  autumn:{name:'Autumn',tint:'rgba(70,32,16,.48)'},
- pastel:{name:'Soft shapes',tint:'rgba(42,44,74,.46)'}};
+ pastel:{name:'Soft shapes',tint:'rgba(42,44,74,.46)'},
+ christmas:{name:'Christmas fireplace',tint:'rgba(40,12,14,.62)'}};
 const svgW=(defs,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
 const lg=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c?`<stop offset=".7" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>`:`<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
 const cloud=(x,y,k,o=.92)=>`<g fill="#fff" opacity="${o}" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="90" ry="34"/><ellipse cx="-50" cy="8" rx="56" ry="26"/><ellipse cx="55" cy="6" rx="62" ry="28"/><ellipse cx="10" cy="-22" rx="52" ry="34"/></g>`;
@@ -1232,7 +1253,36 @@ const SCNSVG={
  <path d="M0 300C200 220 420 260 560 360C700 460 640 620 460 660C280 700 0 620 0 520Z" fill="#e8c9dc"/>
  <path d="M900 900C860 760 960 620 1120 600C1280 580 1400 680 1420 800L1440 900Z" fill="#a9cbe6"/>
  <circle cx="760" cy="300" r="70" fill="#ffd98f"/><circle cx="1040" cy="430" r="26" fill="#9fc8b8"/><circle cx="600" cy="760" r="40" fill="#f2b7a6"/>
- <path d="M820 140C900 120 980 160 1000 220" stroke="#d99a86" stroke-width="10" fill="none" stroke-linecap="round"/>`)};
+ <path d="M820 140C900 120 980 160 1000 220" stroke="#d99a86" stroke-width="10" fill="none" stroke-linecap="round"/>`),
+ christmas:()=>{let r=11;const rnd=()=>(r=(r*9301+49297)%233280)/233280,f=n=>n.toFixed(0);
+  const LC=['#ff6b6b','#ffd66b','#7fd6ff','#9cf08a','#ff9ad5'];let lights='',st='',k=0;
+  for(const [y,w] of [[-420,40],[-360,70],[-300,96],[-236,124],[-170,150],[-100,180],[-36,210]])for(let i=0;i<6;i++){const x=-w+(2*w)*(i+.5)/6;lights+=`<circle class="xlt" cx="${f(x)}" cy="${y+((i%2)?10:-4)}" r="10" fill="${LC[k++%5]}" style="animation-delay:-${(rnd()*2.3).toFixed(1)}s"/>`}
+  for(let i=0;i<26;i++)st+=`<circle cx="${f(rnd()*270)}" cy="${f(rnd()*220)}" r="${(rnd()*1.3+.5).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`;
+  const gift=(x,w,h,c,rb)=>`<rect x="${x}" y="${-h}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x+w/2-7}" y="${-h}" width="14" height="${h}" fill="${rb}"/><path d="M${x+w/2} ${-h}c-22-24-36-2-16 3M${x+w/2} ${-h}c22-24 36-2 16 3" stroke="${rb}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  const sock=(x,c,cuff,d)=>`<g class="xsk" style="animation-delay:-${d}s"><g transform="translate(${x} 506)"><path d="M-22 14V84Q-22 100-6 104L30 112Q50 116 52 98Q54 84 36 78L18 72V14Z" fill="${c}"/><rect x="-28" y="0" width="52" height="24" rx="8" fill="${cuff}"/></g></g>`;
+  return svgW(lg('a','#3a1218','#4f1a20','#2c0d11')+`<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset=".6" stop-color="#ffa53a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>`,
+ `<rect width="1600" height="900" fill="url(#a)"/>
+ <g fill="#fff" opacity=".035">${Array.from({length:20},(_,i)=>`<rect x="${i*80+20}" y="0" width="36" height="760"/>`).join('')}</g>
+ <g transform="translate(120 230)"><rect x="-14" y="-14" width="298" height="358" rx="8" fill="#e9dcc6"/><rect width="270" height="330" fill="#13234a"/>${st}
+  <circle cx="200" cy="70" r="26" fill="#f6f1dc"/><path d="M0 270Q70 240 140 262T270 250V330H0Z" fill="#e9eef8"/><rect x="128" width="14" height="330" fill="#e9dcc6"/><rect y="158" width="270" height="14" fill="#e9dcc6"/><rect x="-24" y="330" width="318" height="22" rx="6" fill="#f4ead8"/></g>
+ <rect y="760" width="1600" height="140" fill="#5a3522"/><g stroke="#46281a" stroke-width="3">${[790,830,870].map(y=>`<line x1="0" x2="1600" y1="${y}" y2="${y}"/>`).join('')}</g><rect y="748" width="1600" height="16" fill="#e9dcc6"/>
+ <ellipse cx="800" cy="842" rx="380" ry="46" fill="#7d1f26"/><ellipse cx="800" cy="842" rx="330" ry="34" fill="none" stroke="#c9a24a" stroke-width="5" opacity=".7"/>
+ <circle class="xgl" cx="800" cy="680" r="360" fill="url(#gl)"/>
+ <rect x="560" y="506" width="480" height="254" fill="#e3d3b8"/><rect x="580" y="526" width="440" height="234" fill="#d4c09f"/>
+ <path d="M660 760V640Q660 590 720 590H880Q940 590 940 640V760Z" fill="#1d0f0b"/>
+ <g class="xfl"><path d="M700 742C690 690 730 660 724 610C760 650 770 690 760 742Z" fill="url(#fl)"/><path d="M740 742C730 670 790 640 800 580C830 640 850 680 840 742Z" fill="url(#fl)"/><path d="M820 742C812 690 850 670 860 616C880 660 900 700 890 742Z" fill="url(#fl)"/></g>
+ <g class="xfl xfl2"><path d="M760 742C756 704 790 690 800 650C816 690 830 710 826 742Z" fill="#ffe7a0"/></g>
+ <g fill="#6b3f26"><rect x="690" y="736" width="220" height="22" rx="11" transform="rotate(-6 800 747)"/><rect x="690" y="736" width="220" height="22" rx="11" transform="rotate(7 800 747)" fill="#7d4a2c"/></g>
+ <rect x="530" y="478" width="540" height="30" rx="6" fill="#f4ead8"/><rect x="540" y="506" width="520" height="8" fill="#000" opacity=".15"/>
+ <g>${Array.from({length:14},(_,i)=>`<ellipse cx="${548+i*38}" cy="${480+(i%2)*6}" rx="30" ry="15" fill="${i%2?'#1f6a45':'#25774e'}"/>`).join('')}</g>
+ <g>${Array.from({length:13},(_,i)=>`<circle class="xlt" cx="${566+i*38}" cy="${490+(i%2)*5}" r="6" fill="${LC[i%5]}" style="animation-delay:-${(i*.37%2.3).toFixed(1)}s"/>`).join('')}</g>
+ <g fill="#e8463e">${[600,760,920,1030].map(x=>`<circle cx="${x}" cy="474" r="6"/><circle cx="${x+9}" cy="478" r="6"/>`).join('')}</g>
+ ${sock(612,'#d9343a','#fbf6ee',0)}${sock(988,'#1f7a4c','#fbf6ee',2.5)}
+ <g transform="translate(1330 790)"><rect x="-20" y="-50" width="40" height="56" fill="#5a3a26"/>
+  <path d="M0-500L90-370H50L140-250H80L190-120H120L230-6H-230L-120-120H-190L-80-250H-140L-50-370H-90Z" fill="#1f6a45"/><path d="M0-500L90-370H50L140-250H80L190-120H120L230-6H0Z" fill="#1a5a3b"/>
+  ${lights}
+  <path class="xstar" d="M0-548l14 29 32 5-23 22 6 32-29-15-29 15 6-32-23-22 32-5z" fill="#ffd66b"/>
+  ${gift(-250,96,72,'#e8463e','#ffd66b')}${gift(-140,70,54,'#3a8fd8','#f4f8ff')}${gift(80,86,66,'#ffd66b','#e8463e')}${gift(176,60,46,'#9a5bd8','#ffd66b')}</g>`)}};
 const scnCache={};const scnSvg=k=>scnCache[k]||(scnCache[k]=SCNSVG[k]());
 const scnUrl=k=>`url('data:image/svg+xml,${encodeURIComponent(scnSvg(k)).replace(/'/g,'%27')}') center/cover`;
 const bgEl=$('#bg');let bgTimer=0,bgKey='';
@@ -1283,6 +1333,7 @@ let lastMin=-1;
 function tick(){const n=new Date();
  for(const el of $$('.blk.t-clock',stage)){const b=blockOf(el);if(b&&(b.opts.secs||n.getMinutes()!==lastMin))fillBlock(el)}
  for(const el of $$('.blk.t-flip',stage)){const b=blockOf(el);if(b)flipTick(el,b,n)}
+ for(const el of $$('.blk.t-countdown',stage)){const b=blockOf(el);if(b&&b.opts.live)fillBlock(el)}
  for(const el of $$('.blk.t-world',stage)){const b=blockOf(el);if(b&&n.getSeconds()===0)fillBlock(el)}
  if(n.getMinutes()!==lastMin){lastMin=n.getMinutes();paint(['date','countdown','tides','moon','calendar','calview','hourly','greet']);applyWhen();night()}
  timerTick();spTickBar();renderStage(false);
